@@ -11,8 +11,6 @@ import {
 
 const withRelations = { venue: true, organizer: true };
 
-// Хуудаслалт + эрэмбэ. findMany, count хоёр ижил where-тэй тул total зөв гарна.
-// /venues/:id/events, /organizers/:id/events мөн үүнийг ашиглана.
 export async function findEvents(where, query) {
   const { page, limit, skip } = getPagination(query);
   const sort =
@@ -32,7 +30,6 @@ export async function findEvents(where, query) {
   return { data: events, meta: pageMeta(page, limit, total) };
 }
 
-// GET /events — бүх параметрийг хамт хэрэглэж болно
 export async function list(req, res) {
   const query = req.query;
   const where = {};
@@ -51,7 +48,6 @@ export async function list(req, res) {
   const organizerId = queryInt(query, "organizerId", 1, 2147483647);
   if (organizerId !== undefined) where.organizerId = organizerId;
 
-  // false → зохион байгуулагчгүй, true → зохион байгуулагчтай
   const hasOrganizer = queryBool(query, "hasOrganizer");
   if (hasOrganizer === false) where.organizerId = null;
   if (hasOrganizer === true && organizerId === undefined) where.organizerId = { not: null };
@@ -67,7 +63,6 @@ export async function list(req, res) {
   const isOpen = queryBool(query, "isOpen");
   if (isOpen !== undefined) where.isOpen = isOpen;
 
-  // Бонус: тасалбарын дундаж тоо ширхэг >= minQuantity байх арга хэмжээнүүд
   const minQuantity = queryInt(query, "minQuantity", 1, 5);
   if (minQuantity !== undefined) {
     const groups = await prisma.ticket.groupBy({
@@ -80,7 +75,6 @@ export async function list(req, res) {
   res.json(await findEvents(where, query));
 }
 
-// GET /events/:id — venue, organizer, тасалбарын тоо, статистик
 export async function getOne(req, res) {
   const event = await prisma.event.findUnique({
     where: { id: req.id },
@@ -88,7 +82,6 @@ export async function getOne(req, res) {
   });
   if (!event) throw new HttpError(404, "Арга хэмжээ олдсонгүй");
 
-  // Бонус: нийт болон дундаж тоо ширхэг
   const result = await prisma.ticket.aggregate({
     where: { eventId: event.id },
     _sum: { quantity: true },
@@ -103,13 +96,11 @@ export async function getOne(req, res) {
   res.json({ ...event, stats });
 }
 
-// POST /events — байхгүй venueId/organizerId бол P2003 → 400
 export async function create(req, res) {
   const event = await prisma.event.create({ data: req.body, include: withRelations });
   res.status(201).json(event);
 }
 
-// PATCH /events/:id — зөвхөн ирсэн талбарыг засна
 export async function update(req, res) {
   const event = await prisma.event.update({
     where: { id: req.id },
@@ -119,7 +110,6 @@ export async function update(req, res) {
   res.json(event);
 }
 
-// DELETE /events/:id — Cascade: тасалбарууд нь хамт устна
 export async function remove(req, res) {
   await prisma.event.delete({ where: { id: req.id } });
   res.status(204).end();

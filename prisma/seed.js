@@ -11,7 +11,6 @@ const venues = [
   "Төв цэнгэлдэх хүрээлэн",
 ];
 
-// foundedYear-ийг баттай мэдэх үед л бөглөв, бусад нь null
 const organizers = [
   { name: "Хурд", foundedYear: null },
   { name: "Davaidasha", foundedYear: null },
@@ -21,8 +20,6 @@ const organizers = [
   { name: "Magnolian", foundedYear: null },
 ];
 
-// [title, year, venueIndex, organizerIndex | null, isOpen]
-// organizerIndex = null → зохион байгуулагчгүй (яг 3 ширхэг)
 const eventRows = [
   ["Хурд — 35 жилийн ойн тоглолт", 2026, 0, 0, true],
   ["Davaidasha Live in UB", 2026, 1, 1, true],
@@ -67,12 +64,10 @@ const buyers = [
 ];
 
 async function main() {
-  // Дахин ажиллуулж болохуйц: эхлээд хүүхэд → эцэг дарааллаар устгана
   await prisma.ticket.deleteMany();
   await prisma.event.deleteMany();
   await prisma.organizer.deleteMany();
   await prisma.venue.deleteMany();
-  // id-г 1-ээс дахин эхлүүлнэ (жишээ нь /events/1 үргэлж байна)
   for (const table of ["Ticket", "Event", "Organizer", "Venue"]) {
     await prisma.$executeRawUnsafe(`ALTER SEQUENCE "${table}_id_seq" RESTART WITH 1`);
   }
@@ -104,7 +99,6 @@ async function main() {
     events.push(event);
   }
 
-  // 60 тасалбар: эхний 10 арга хэмжээнд 3-аад, бусад 15-д 2-оод
   let n = 0;
   for (let e = 0; e < events.length; e++) {
     const count = e < 10 ? 3 : 2;

@@ -1,4 +1,3 @@
-// Хүсэлт бүрийг "METHOD URL STATUS 12ms" хэлбэрээр хэвлэнэ
 export function logger(req, res, next) {
   const start = Date.now();
   res.on("finish", () => {

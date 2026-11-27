@@ -7,7 +7,6 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// A — Байршил (тоглолт болох газар)
 model Venue {
   id        Int      @id @default(autoincrement())
   name      String   @unique
@@ -15,7 +14,6 @@ model Venue {
   events    Event[]
 }
 
-// D — Зохион байгуулагч
 model Organizer {
   id          Int      @id @default(autoincrement())
   name        String
@@ -24,7 +22,6 @@ model Organizer {
   events      Event[]
 }
 
-// B — Арга хэмжээ
 model Event {
   id          Int        @id @default(autoincrement())
   title       String
@@ -40,7 +37,6 @@ model Event {
   tickets     Ticket[]
 }
 
-// C — Тасалбар
 model Ticket {
   id        Int      @id @default(autoincrement())
   quantity  Int
@@ -50,6 +46,5 @@ model Ticket {
   createdAt DateTime @default(now())
   event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
 
-  // Нэг хүн нэг арга хэмжээнд хоёр удаа тасалбар авч болохгүй → давхцвал 409
   @@unique([eventId, buyerName])
 }

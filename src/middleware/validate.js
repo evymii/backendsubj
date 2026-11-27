@@ -1,12 +1,8 @@
 import { HttpError } from "../utils/HttpError.js";
 
-// POST, PATCH-ийн body-г шалгана. Model бүр өөрийн validate функцтэй.
-// POST: заавал талбарууд байх ёстой. PATCH: зөвхөн ирсэн талбарыг шалгана.
-
-const MAX_ID = 2147483647; // PostgreSQL Int-ийн дээд хязгаар
+const MAX_ID = 2147483647;
 const thisYear = () => new Date().getFullYear();
 
-// :id нь зөвхөн эерэг бүхэл тоо байх ёстой ("abc", "0", "1.5", "-3" → 400)
 export function validateId(req, res, next) {
   const raw = req.params.id;
   if (!/^\d+$/.test(raw) || Number(raw) <= 0 || Number(raw) > MAX_ID) {
@@ -16,14 +12,12 @@ export function validateId(req, res, next) {
   next();
 }
 
-// Бүх model-д нийтлэг: body объект эсэх, байхгүй талбар, заавал талбар
 function checkBody(req, allowed, required) {
   const body = req.body;
   if (typeof body !== "object" || body === null || Array.isArray(body)) {
     throw new HttpError(400, "Body нь JSON объект байх ёстой");
   }
 
-  // Model-д байхгүй талбар ({ "id": 5 }, { "createdAt": "..." }) → 400
   for (const key of Object.keys(body)) {
     if (!allowed.includes(key)) {
       throw new HttpError(400, `${key} талбарыг илгээх боломжгүй`, key);
@@ -44,7 +38,6 @@ function checkBody(req, allowed, required) {
   return body;
 }
 
-// Текст: хоосон эсвэл зөвхөн зай бол 400. Зайг нь цэвэрлэж хадгална.
 function checkText(body, key, nullable = false) {
   const value = body[key];
   if (value === undefined || (value === null && nullable)) return;
@@ -54,7 +47,6 @@ function checkText(body, key, nullable = false) {
   body[key] = value.trim();
 }
 
-// Бүхэл тоо: "5" (текст) эсвэл 1.5 бол 400
 function checkInt(body, key, min, max, nullable = false) {
   const value = body[key];
   if (value === undefined || (value === null && nullable)) return;
@@ -71,14 +63,12 @@ function checkBool(body, key) {
   }
 }
 
-// A — Venue
 export function validateVenue(req, res, next) {
   const body = checkBody(req, ["name"], ["name"]);
   checkText(body, "name");
   next();
 }
 
-// D — Organizer
 export function validateOrganizer(req, res, next) {
   const body = checkBody(req, ["name", "foundedYear"], ["name"]);
   checkText(body, "name");
@@ -86,7 +76,6 @@ export function validateOrganizer(req, res, next) {
   next();
 }
 
-// B — Event. organizerId заавал илгээнэ, гэхдээ null байж болно.
 export function validateEvent(req, res, next) {
   const allowed = [
     "title",
@@ -110,7 +99,6 @@ export function validateEvent(req, res, next) {
   next();
 }
 
-// C — Ticket үүсгэх. eventId-г URL-аас авна.
 export function validateTicketCreate(req, res, next) {
   const body = checkBody(req, ["quantity", "buyerName", "note"], ["quantity", "buyerName"]);
   checkInt(body, "quantity", 1, 5);
@@ -119,7 +107,6 @@ export function validateTicketCreate(req, res, next) {
   next();
 }
 
-// C — Ticket засах. buyerName, eventId засагдахгүй.
 export function validateTicketUpdate(req, res, next) {
   const body = checkBody(req, ["quantity", "note"], []);
   checkInt(body, "quantity", 1, 5);

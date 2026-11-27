@@ -1,8 +1,5 @@
 import { HttpError } from "./HttpError.js";
 
-// Query параметрүүдийг шалгана. Буруу утга ирвэл 400 (чимээгүй алгасахгүй).
-
-// ?page=1&page=2 гэвэл массив ирдэг тул string биш бол 400
 function read(query, name) {
   const value = query[name];
   if (value === undefined || value === "") return undefined;
@@ -46,7 +43,6 @@ export function queryText(query, name) {
   return value.trim() || undefined;
 }
 
-// ?page=2&limit=10 → { page, limit, skip }
 export function getPagination(query) {
   const page = queryInt(query, "page", 1, 100000) ?? 1;
   const limit = queryInt(query, "limit", 1, 50) ?? 10;

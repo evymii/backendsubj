@@ -11,7 +11,6 @@ import { notFound, errorHandler } from "./middleware/error.js";
 const app = express();
 const PORT = process.env.PORT || 8100;
 
-// Swagger баримт бичгийг openapi.yaml файлаас уншина
 const openapi = YAML.parse(fs.readFileSync(new URL("../openapi.yaml", import.meta.url), "utf8"));
 
 app.use(logger);
@@ -27,7 +26,6 @@ app.use(routes);
 app.use(notFound);
 app.use(errorHandler);
 
-// Express 5: порт эзлэгдсэн гэх мэт алдаа callback-д ирнэ
 app.listen(PORT, (err) => {
   if (err) {
     console.error(`Сервер асаж чадсангүй: ${err.message}`);
