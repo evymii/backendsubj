@@ -124,13 +124,3 @@ export const rowActionClass =
 export function RowAction({ className, ...props }: React.ComponentProps<"button">) {
   return <button type="button" className={cn(rowActionClass, className)} {...props} />;
 }
-
-/** "234/300" — sold in black, capacity in gray (design 297:9467). */
-export function SoldCell({ sold, capacity }: { sold: number; capacity: number }) {
-  return (
-    <span className="tabular-nums">
-      {sold}
-      <span className="text-muted-foreground">/{capacity}</span>
-    </span>
-  );
-}

@@ -1,11 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { CalendarDays, Check, CirclePlus, X } from "lucide-react";
+import { Check, CirclePlus, X } from "lucide-react";
 import type { Organizer } from "@/lib/types";
-import { toDateParam } from "@/lib/format";
 import { useUrlParams } from "./use-url-params";
-import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -13,20 +11,18 @@ import { cn } from "@/lib/utils";
 const box = "bg-background border-input flex h-9 items-center rounded-md border text-sm";
 
 /**
- * Search + "Уран бүтээлч" filter + "Цэвэрлэх" + date picker (design 297:9422).
- * Every value is kept in the URL (?q, ?organizerId, ?date).
+ * Search + "Уран бүтээлч" filter + "Цэвэрлэх" (design 297:9422).
+ * Every value is kept in the URL (?q, ?organizerId).
  */
 export function EventsToolbar({ organizers }: { organizers: Organizer[] }) {
   const { params, update, clear } = useUrlParams();
   const [orgOpen, setOrgOpen] = useState(false);
-  const [dateOpen, setDateOpen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const organizerId = params.get("organizerId");
   const selected = organizers.find((o) => String(o.id) === organizerId);
-  const date = params.get("date");
-  const hasFilters = ["q", "organizerId", "date"].some((k) => params.has(k));
+  const hasFilters = ["q", "organizerId"].some((k) => params.has(k));
 
   // Wait until the user stops typing before changing the URL.
   function search(value: string) {
@@ -41,8 +37,8 @@ export function EventsToolbar({ organizers }: { organizers: Organizer[] }) {
           ref={searchRef}
           defaultValue={params.get("q") ?? ""}
           onChange={(e) => search(e.target.value)}
-          placeholder="Тасалбар хайх"
-          aria-label="Тасалбар хайх"
+          placeholder="Тоглолт хайх"
+          aria-label="Тоглолт хайх"
           className={cn(
             box,
             "placeholder:text-muted-foreground focus-visible:ring-ring/50 w-[251px] px-3 outline-none focus-visible:ring-3",
@@ -56,7 +52,7 @@ export function EventsToolbar({ organizers }: { organizers: Organizer[] }) {
               className={cn(box, "gap-2 border-dashed px-4 font-medium shadow-xs")}
             >
               <CirclePlus className="size-4" />
-              Уран бүтээлч
+              Зохион байгуулагч
               {selected && (
                 <>
                   <span className="bg-input h-4 w-px" />
@@ -102,28 +98,6 @@ export function EventsToolbar({ organizers }: { organizers: Organizer[] }) {
           </Button>
         )}
       </div>
-
-      <Popover open={dateOpen} onOpenChange={setDateOpen}>
-        <PopoverTrigger asChild>
-          <button type="button" className={cn(box, "w-[240px] justify-between px-4")}>
-            <span className={cn(!date && "text-muted-foreground")}>
-              {date ? date.replaceAll("-", ".") : "Өдөр сонгох"}
-            </span>
-            <CalendarDays className="text-muted-foreground size-4" />
-          </button>
-        </PopoverTrigger>
-        <PopoverContent align="end" className="w-auto p-0">
-          <Calendar
-            mode="single"
-            selected={date ? new Date(`${date}T00:00:00`) : undefined}
-            defaultMonth={date ? new Date(`${date}T00:00:00`) : undefined}
-            onSelect={(d) => {
-              update({ date: d ? toDateParam(d) : null });
-              setDateOpen(false);
-            }}
-          />
-        </PopoverContent>
-      </Popover>
     </div>
   );
 }

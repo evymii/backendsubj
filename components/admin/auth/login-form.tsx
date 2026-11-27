@@ -76,8 +76,8 @@ export function LoginForm() {
           {isSubmitting ? "Түр хүлээнэ үү…" : "Нэвтрэх"}
         </Button>
       </form>
-      <Link href="/admin/forgot-password" className="text-sm hover:underline">
-        Нууц үг мартсан?
+      <Link href="/" className="text-muted-foreground text-sm hover:underline">
+        Дэлгүүр рүү буцах
       </Link>
     </div>
   );

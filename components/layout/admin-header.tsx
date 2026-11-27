@@ -17,10 +17,9 @@ import {
 import { cn } from "@/lib/utils";
 
 const TABS = [
-  { href: "/admin/events", label: "Тасалбар" },
-  { href: "/admin/refunds", label: "Цуцлах хүсэлт" },
+  { href: "/admin/events", label: "Тоглолт" },
   { href: "/admin/venues", label: "Байршил" },
-  { href: "/admin/organizers", label: "Уран бүтээлч" },
+  { href: "/admin/organizers", label: "Зохион байгуулагч" },
 ];
 
 /** Admin header (design 297:9391): logo + avatar menu, then underline tabs. */

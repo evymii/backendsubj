@@ -24,7 +24,6 @@ export function VenuesTable() {
 
   const columns: Column<Venue>[] = [
     { key: "name", header: "Нэр", cell: (v) => <span className="font-semibold">{v.name}</span> },
-    { key: "address", header: "Хаяг", cell: (v) => v.address ?? "—" },
     {
       key: "events",
       header: "Арга хэмжээ",

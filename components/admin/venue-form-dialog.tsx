@@ -15,7 +15,6 @@ import { FormLabel } from "./form-label";
 
 const schema = z.object({
   name: z.string().trim().min(1, "Нэр оруулна уу").max(100),
-  address: z.string().trim().max(200),
 });
 type Values = z.infer<typeof schema>;
 
@@ -52,20 +51,16 @@ function VenueForm({
 }) {
   const form = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { name: venue?.name ?? "", address: venue?.address ?? "" },
+    defaultValues: { name: venue?.name ?? "" },
   });
   const { errors, isSubmitting } = form.formState;
 
   async function onSubmit(values: Values) {
-    const input: VenueInput = { name: values.name, address: values.address || null };
+    const input: VenueInput = { name: values.name };
     try {
       if (venue) {
-        // PATCH only the changed fields.
-        const changes: Partial<VenueInput> = {};
-        if (input.name !== venue.name) changes.name = input.name;
-        if (input.address !== venue.address) changes.address = input.address;
-        if (Object.keys(changes).length === 0) return onDone();
-        await updateVenue(venue.id, changes);
+        if (input.name === venue.name) return onDone(); // nothing changed
+        await updateVenue(venue.id, input);
         toast.success("Байршил шинэчлэгдлээ");
       } else {
         await createVenue(input);
@@ -75,7 +70,7 @@ function VenueForm({
       onDone();
     } catch (error) {
       toast.error(errorMessage(error));
-      if (error instanceof ApiError && (error.field === "name" || error.field === "address")) {
+      if (error instanceof ApiError && error.field === "name") {
         form.setError(error.field, { message: error.message });
       }
     }
@@ -95,17 +90,6 @@ function VenueForm({
           {...form.register("name")}
         />
         <FieldError errors={[errors.name]} />
-      </Field>
-      <Field data-invalid={!!errors.address} className="gap-2">
-        <FormLabel htmlFor="venue-address">Хаяг</FormLabel>
-        <Input
-          id="venue-address"
-          placeholder="Дүүрэг, хороо"
-          className="h-10 rounded-md px-3"
-          aria-invalid={!!errors.address}
-          {...form.register("address")}
-        />
-        <FieldError errors={[errors.address]} />
       </Field>
       <Button type="submit" className="mt-2 h-9 w-full rounded-md" disabled={isSubmitting}>
         {isSubmitting ? "Хадгалж байна…" : venue ? "Шинэчлэх" : "Үүсгэх"}

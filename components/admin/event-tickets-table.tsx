@@ -2,13 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Trash2 } from "lucide-react";
+import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
 import type { Ticket } from "@/lib/types";
 import { getEvent, listEventTickets } from "@/lib/api/events";
 import { deleteTicket } from "@/lib/api/tickets";
-import { formatDate, formatPrice, formatTime } from "@/lib/format";
-import { TIER_COLOR, TIER_LABEL } from "@/lib/pricing";
-import { StatusBadge } from "@/components/account/status-badge";
+import { formatDate } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -20,9 +18,10 @@ import {
 import { useFetch } from "./use-fetch";
 import { useUrlParams } from "./use-url-params";
 import { PageHeading } from "./page-heading";
-import { DataTable, RowAction, SoldCell, type Column } from "./data-table";
+import { DataTable, RowAction, type Column } from "./data-table";
 import { AdminPagination } from "./admin-pagination";
 import { ConfirmDeleteDialog } from "./confirm-delete-dialog";
+import { TicketFormDialog } from "./ticket-form-dialog";
 
 const SORTS = [
   { value: "createdAt:desc", label: "Шинэ нь эхэндээ" },
@@ -35,7 +34,7 @@ type TicketsQuery = { id: string; sort: string; order: string; page?: string };
 // Module level so useFetch gets a stable function.
 const loadTickets = ({ id, ...query }: TicketsQuery) => listEventTickets(id, query);
 
-/** /admin/events/[id]/tickets — tickets sold for one event. */
+/** /admin/events/[id]/tickets — tickets of one event (GET /events/:id/tickets). */
 export function EventTicketsTable({ eventId }: { eventId: string }) {
   const { params, update } = useUrlParams();
   const sort = params.get("sort") ?? "createdAt";
@@ -47,7 +46,13 @@ export function EventTicketsTable({ eventId }: { eventId: string }) {
     order,
     page: params.get("page") ?? undefined,
   });
+  const [editing, setEditing] = useState<Ticket | null>(null);
   const [deleting, setDeleting] = useState<Ticket | null>(null);
+
+  function reload() {
+    tickets.reload();
+    event.reload();
+  }
 
   const columns: Column<Ticket>[] = [
     { key: "id", header: "#", className: "w-14 text-muted-foreground", cell: (t) => t.id },
@@ -56,46 +61,26 @@ export function EventTicketsTable({ eventId }: { eventId: string }) {
       header: "Худалдан авагч",
       cell: (t) => <span className="font-semibold">{t.buyerName}</span>,
     },
+    { key: "quantity", header: "Тоо ширхэг", cell: (t) => t.quantity },
     {
-      key: "contact",
-      header: "Холбоо барих",
+      key: "note",
+      header: "Тэмдэглэл",
       cell: (t) => (
-        <div className="text-sm leading-5">
-          <div>{t.buyerEmail ?? "—"}</div>
-          <div className="text-muted-foreground">{t.buyerPhone ?? ""}</div>
-        </div>
+        <span className="text-muted-foreground block max-w-[280px] truncate" title={t.note ?? ""}>
+          {t.note ?? "—"}
+        </span>
       ),
     },
-    {
-      key: "tier",
-      header: "Төрөл",
-      cell: (t) => <span className={TIER_COLOR[t.tier].text}>{TIER_LABEL[t.tier]}</span>,
-    },
-    { key: "quantity", header: "Тоо", className: "text-right", cell: (t) => t.quantity },
-    {
-      key: "unit",
-      header: "Нэгж үнэ",
-      className: "text-right",
-      cell: (t) => formatPrice(t.unitPrice),
-    },
-    {
-      key: "total",
-      header: "Нийт",
-      className: "text-right",
-      cell: (t) => <span className="font-medium">{formatPrice(t.unitPrice * t.quantity)}</span>,
-    },
-    { key: "status", header: "Төлөв", cell: (t) => <StatusBadge status={t.status} /> },
-    {
-      key: "date",
-      header: "Огноо",
-      cell: (t) => `${formatDate(t.createdAt)} ${formatTime(t.createdAt)}`,
-    },
+    { key: "date", header: "Огноо", cell: (t) => formatDate(t.createdAt) },
     {
       key: "actions",
       header: "Үйлдэл",
       className: "text-right",
       cell: (t) => (
-        <div className="flex justify-end">
+        <div className="flex justify-end gap-1.5">
+          <RowAction aria-label="Засах" onClick={() => setEditing(t)}>
+            <Pencil />
+          </RowAction>
           <RowAction aria-label="Устгах" onClick={() => setDeleting(t)}>
             <Trash2 />
           </RowAction>
@@ -105,21 +90,16 @@ export function EventTicketsTable({ eventId }: { eventId: string }) {
   ];
 
   const e = event.data;
-  const capacity = e ? e.vipCapacity + e.regularCapacity + e.standingCapacity : 0;
 
   return (
     <>
       <PageHeading
         title={e ? e.title : event.error ? "Тоглолт олдсонгүй" : "Ачаалж байна…"}
-        description={
-          e
-            ? `${formatDate(e.startsAt)} · ${e.venue.name} · Худалдсан тасалбарууд`
-            : (event.error ?? "")
-        }
+        description={e ? `${e.year} · ${e.venue.name} · Тасалбарууд` : (event.error ?? "")}
         action={
           <Button asChild variant="outline" className="bg-background h-9 gap-2 rounded-md px-4">
             <Link href="/admin/events">
-              <ArrowLeft /> Тасалбар руу буцах
+              <ArrowLeft /> Тоглолт руу буцах
             </Link>
           </Button>
         }
@@ -129,8 +109,9 @@ export function EventTicketsTable({ eventId }: { eventId: string }) {
         <div className="text-muted-foreground text-sm">
           {e && (
             <>
-              Нийт зарагдсан: <SoldCell sold={e.sold.total} capacity={capacity} /> · Орлого:{" "}
-              <span className="text-foreground font-medium">{formatPrice(e.stats.revenue)}</span>
+              Захиалга: <b className="text-foreground">{e.stats.ticketCount}</b> · Нийт тасалбар:{" "}
+              <b className="text-foreground">{e.stats.totalQuantity}</b> · Дундаж:{" "}
+              <b className="text-foreground">{e.stats.avgQuantity}</b>
             </>
           )}
         </div>
@@ -163,11 +144,17 @@ export function EventTicketsTable({ eventId }: { eventId: string }) {
         rowKey={(t) => t.id}
         loading={tickets.loading}
         error={tickets.error}
-        emptyText="Энэ тоглолтод тасалбар зарагдаагүй байна"
+        emptyText="Энэ тоглолтод тасалбар алга"
       />
       {tickets.data && (
         <AdminPagination page={tickets.data.meta.page} pages={tickets.data.meta.pages} />
       )}
+
+      <TicketFormDialog
+        ticket={editing}
+        onOpenChange={(open) => !open && setEditing(null)}
+        onSaved={reload}
+      />
 
       <ConfirmDeleteDialog
         open={deleting !== null}
@@ -177,8 +164,7 @@ export function EventTicketsTable({ eventId }: { eventId: string }) {
         onConfirm={async () => {
           if (!deleting) return;
           await deleteTicket(deleting.id);
-          tickets.reload();
-          event.reload();
+          reload();
         }}
       />
     </>

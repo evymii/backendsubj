@@ -1,13 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-// Admin pages that work without logging in (login + password reset demo flow).
-const PUBLIC_PATHS = [
-  "/admin/login",
-  "/admin/forgot-password",
-  "/admin/verify",
-  "/admin/new-password",
-  "/admin/success",
-];
+// The only admin page that works without logging in.
+const PUBLIC_PATHS = ["/admin/login"];
 
 /** Demo admin guard: only checks that the cookie set by /api/admin/session exists. */
 export function proxy(request: NextRequest) {
