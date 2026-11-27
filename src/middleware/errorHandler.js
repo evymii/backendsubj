@@ -36,6 +36,11 @@ export function errorHandler(err, req, res, _next) {
     return send(res, 400, 'JSON буруу байна');
   }
 
+  // express.json()-ийн бусад алдаа (хэт том body, буруу charset г.м.)
+  if (err.type && err.status >= 400 && err.status < 500) {
+    return send(res, err.status, 'Хүсэлтийн body буруу байна');
+  }
+
   if (err instanceof Prisma.PrismaClientKnownRequestError) {
     if (err.code === 'P2002') {
       const field = uniqueField(err.meta);
