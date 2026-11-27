@@ -51,7 +51,7 @@ export function EventsTable() {
     {
       key: "featured",
       header: "Онцлох",
-      className: "w-[72px] text-center",
+      className: "w-[64px] px-2 text-center",
       cell: (e) =>
         e.isFeatured ? <Star className="mx-auto size-4 fill-current" aria-label="Онцлох" /> : null,
     },
@@ -59,7 +59,7 @@ export function EventsTable() {
       key: "title",
       header: "Тоглолтын нэр",
       cell: (e) => (
-        <span className="block max-w-[180px] truncate font-semibold" title={e.title}>
+        <span className="block max-w-[160px] truncate font-semibold" title={e.title}>
           {e.title}
         </span>
       ),
@@ -70,7 +70,7 @@ export function EventsTable() {
       cell: (e) => {
         const names = [e.organizer?.name, e.specialGuests].filter(Boolean).join(", ");
         return (
-          <span className="block max-w-[150px] truncate" title={names}>
+          <span className="block max-w-[110px] truncate" title={names}>
             {names || "—"}
           </span>
         );
@@ -79,6 +79,7 @@ export function EventsTable() {
     {
       key: "total",
       header: "Нийт тоо",
+      className: "px-2",
       cell: (e) => (
         <SoldCell
           sold={e.sold?.total ?? 0}
@@ -89,19 +90,22 @@ export function EventsTable() {
     {
       key: "vip",
       header: "VIP",
+      className: "px-2",
       cell: (e) => <SoldCell sold={e.sold?.VIP ?? 0} capacity={e.vipCapacity} />,
     },
     {
       key: "regular",
       header: "Regular",
+      className: "px-2",
       cell: (e) => <SoldCell sold={e.sold?.REGULAR ?? 0} capacity={e.regularCapacity} />,
     },
     {
       key: "standing",
       header: "Задгай",
+      className: "px-2",
       cell: (e) => <SoldCell sold={e.sold?.STANDING ?? 0} capacity={e.standingCapacity} />,
     },
-    { key: "date", header: "Тоглох өдөр", cell: (e) => shortDate(e.startsAt) },
+    { key: "date", header: "Тоглох өдөр", className: "px-2", cell: (e) => shortDate(e.startsAt) },
     {
       key: "revenue",
       header: "Нийт ашиг",
@@ -113,7 +117,7 @@ export function EventsTable() {
       header: "Үйлдэл",
       className: "text-right",
       cell: (e) => (
-        <div className="flex justify-end gap-2">
+        <div className="flex justify-end gap-1.5">
           <RowAction aria-label="Онцлох болгох" onClick={() => setFeaturing(e)}>
             <Star className={e.isFeatured ? "fill-current" : undefined} />
           </RowAction>
