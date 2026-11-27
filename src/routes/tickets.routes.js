@@ -6,7 +6,6 @@ import * as c from '../controllers/tickets.controller.js';
 
 const router = Router();
 
-router.get('/', c.listTickets);
 router.patch('/:id', validateId, validate(ticketUpdateRules, { partial: true }), c.updateTicket);
 router.delete('/:id', validateId, c.deleteTicket);
 

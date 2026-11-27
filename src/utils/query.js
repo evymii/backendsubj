@@ -44,21 +44,3 @@ export function parseStringParam(query, name) {
   if (raw === undefined || raw.trim() === '') return undefined;
   return raw.trim();
 }
-
-// YYYY-MM-DD → тухайн өдрийн { gte, lt } муж (серверийн цагийн бүсээр)
-export function parseDateParam(query, name) {
-  const raw = readString(query, name);
-  if (raw === undefined || raw === '') return undefined;
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
-  if (!match) {
-    throw new HttpError(400, `${name} нь YYYY-MM-DD хэлбэртэй байх ёстой`, name);
-  }
-  const start = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-  // 2026-02-31 гэх мэт байхгүй өдрийг шалгана
-  if (start.getMonth() !== Number(match[2]) - 1 || start.getDate() !== Number(match[3])) {
-    throw new HttpError(400, `${name} нь байхгүй огноо байна`, name);
-  }
-  const end = new Date(start);
-  end.setDate(end.getDate() + 1);
-  return { gte: start, lt: end };
-}

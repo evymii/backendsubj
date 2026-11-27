@@ -1,8 +1,5 @@
 import { HttpError } from '../utils/HttpError.js';
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const DATE_RE = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})?)?$/;
-
 // min / max нь тоо эсвэл функц (жишээ нь "одоогийн он + 1") байж болно
 function limit(value) {
   return typeof value === 'function' ? value() : value;
@@ -22,12 +19,6 @@ function checkField(key, value, rule) {
     const text = value.trim();
     if (rule.maxLength && text.length > rule.maxLength) {
       throw new HttpError(400, `${key} хамгийн ихдээ ${rule.maxLength} тэмдэгт байна`, key);
-    }
-    if (rule.format === 'email' && !EMAIL_RE.test(text)) {
-      throw new HttpError(400, `${key} нь зөв имэйл хаяг байх ёстой`, key);
-    }
-    if (rule.format === 'url' && !/^(https?:\/\/|\/)/.test(text)) {
-      throw new HttpError(400, `${key} нь http://, https:// эсвэл / -ээр эхлэх ёстой`, key);
     }
     return text;
   }
@@ -51,24 +42,6 @@ function checkField(key, value, rule) {
       throw new HttpError(400, `${key} нь true эсвэл false байх ёстой`, key);
     }
     return value;
-  }
-
-  if (rule.type === 'enum') {
-    if (!rule.values.includes(value)) {
-      throw new HttpError(400, `${key} нь ${rule.values.join(', ')}-ийн аль нэг байх ёстой`, key);
-    }
-    return value;
-  }
-
-  if (rule.type === 'date') {
-    if (typeof value !== 'string' || !DATE_RE.test(value) || Number.isNaN(Date.parse(value))) {
-      throw new HttpError(
-        400,
-        `${key} нь ISO огноо байх ёстой (жишээ: 2026-12-05T19:00:00+08:00)`,
-        key,
-      );
-    }
-    return new Date(value);
   }
 
   throw new Error(`Тодорхойгүй дүрмийн төрөл: ${rule.type}`);
@@ -107,13 +80,6 @@ export function validate(rules, { partial = false } = {}) {
         continue;
       }
       data[key] = checkField(key, value, rule);
-    }
-
-    // 4. year болон startsAt хоёулаа ирвэл он нь таарах ёстой
-    if (data.year !== undefined && data.startsAt instanceof Date) {
-      if (data.startsAt.getFullYear() !== data.year) {
-        throw new HttpError(400, 'startsAt-ийн он year-тэй таарахгүй байна', 'startsAt');
-      }
     }
 
     // Шалгасан, цэвэрлэсэн утгуудыг controller ашиглана

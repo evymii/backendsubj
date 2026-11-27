@@ -1,15 +1,14 @@
 import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
-import { unitPrice } from '../src/utils/pricing.js';
 
 const prisma = new PrismaClient();
 
 const venues = [
-  { name: 'Steppe Arena', address: 'Хан-Уул дүүрэг, Стадион Оргил' },
-  { name: 'UG Arena', address: 'Хан-Уул дүүрэг, 15-р хороо' },
-  { name: 'Улсын Филармони', address: 'Сүхбаатар дүүрэг, Чингисийн талбай' },
-  { name: 'Буянт-Ухаа спорт ордон', address: 'Хан-Уул дүүрэг, Буянт-Ухаа' },
-  { name: 'Төв цэнгэлдэх хүрээлэн', address: 'Хан-Уул дүүрэг, Үндэсний цэнгэлдэх' },
+  'Steppe Arena',
+  'UG Arena',
+  'Улсын Филармони',
+  'Буянт-Ухаа спорт ордон',
+  'Төв цэнгэлдэх хүрээлэн',
 ];
 
 // foundedYear-ийг баттай мэдэх үед л бөглөв, бусад нь null
@@ -22,33 +21,34 @@ const organizers = [
   { name: 'Magnolian', foundedYear: null },
 ];
 
-// [title, venueIndex, organizerIndex|null, startsAt, isOpen, isFeatured, discount, image]
+// [title, year, venueIndex, organizerIndex | null, isOpen]
+// organizerIndex = null → зохион байгуулагчгүй (яг 3 ширхэг)
 const eventRows = [
-  ['Хурд — 35 жилийн ойн тоглолт', 0, 0, '2026-12-05T19:00:00+08:00', true, true, 20, 'event-01'],
-  ['Davaidasha Live in UB', 1, 1, '2026-12-08T20:00:00+08:00', true, false, 0, 'event-02'],
-  ['Ариунаа — Өвлийн үдэш', 2, 2, '2026-12-10T19:00:00+08:00', true, true, 0, 'event-03'],
-  ['The HU — Rumble of Thunder', 4, 3, '2026-12-12T19:30:00+08:00', true, true, 20, 'event-04'],
-  ['Altan Urag — Хүннү', 3, 4, '2026-12-14T19:00:00+08:00', true, false, 0, 'event-05'],
-  ['Magnolian Acoustic Night', 2, 5, '2026-12-15T20:00:00+08:00', true, false, 20, 'event-06'],
-  ['Шинэ жилийн гала тоглолт', 0, null, '2026-12-19T18:00:00+08:00', true, true, 0, 'event-07'],
-  ['Хурд — Rock Night', 1, 0, '2026-12-20T20:00:00+08:00', true, false, 0, 'event-08'],
-  ['Davaidasha & Friends', 3, 1, '2026-12-22T19:00:00+08:00', true, false, 20, 'event-09'],
-  ['Ариунаа — Хайрын дуунууд', 2, 2, '2026-12-24T19:00:00+08:00', true, false, 0, 'event-10'],
-  ['The HU — Unplugged', 1, 3, '2026-12-26T20:00:00+08:00', true, false, 0, 'event-01'],
-  ['Altan Urag Winter Fest', 4, 4, '2026-12-27T18:00:00+08:00', true, false, 20, 'event-02'],
-  ['Magnolian — Year End Show', 0, 5, '2026-12-28T20:00:00+08:00', false, false, 0, 'event-03'],
-  ['Шинэ жилийн DJ үдэшлэг', 1, null, '2026-12-31T22:00:00+08:00', true, false, 0, 'event-04'],
-  ['Хурд — Acoustic', 2, 0, '2026-11-20T19:00:00+08:00', false, false, 0, 'event-05'],
-  ['Davaidasha — Summer Tour', 4, 1, '2026-07-11T20:00:00+08:00', false, false, 0, 'event-06'],
-  ['Наадмын баярын концерт', 4, null, '2026-07-10T18:00:00+08:00', false, false, 0, 'event-07'],
-  ['Ариунаа — Хаврын тоглолт', 2, 2, '2026-03-08T19:00:00+08:00', false, false, 20, 'event-08'],
-  ['The HU — Homecoming', 0, 3, '2025-09-20T19:30:00+08:00', false, false, 0, 'event-09'],
-  ['Altan Urag — 2025 Tour', 3, 4, '2025-06-14T19:00:00+08:00', false, false, 0, 'event-10'],
-  ['Magnolian Live 2025', 1, 5, '2025-04-18T20:00:00+08:00', false, false, 0, 'event-01'],
-  ['Хурд — Хуучин дуунууд', 3, 0, '2025-02-14T19:00:00+08:00', false, false, 0, 'event-02'],
-  ['Davaidasha — 2024 Tour', 1, 1, '2024-12-21T20:00:00+08:00', false, false, 0, 'event-03'],
-  ['Ариунаа — 2024 Гала', 2, 2, '2024-10-05T19:00:00+08:00', false, false, 0, 'event-04'],
-  ['The HU — Gereg Night', 0, 3, '2024-08-17T19:30:00+08:00', false, false, 0, 'event-05'],
+  ['Хурд — 35 жилийн ойн тоглолт', 2026, 0, 0, true],
+  ['Davaidasha Live in UB', 2026, 1, 1, true],
+  ['Ариунаа — Өвлийн үдэш', 2026, 2, 2, true],
+  ['The HU — Rumble of Thunder', 2026, 4, 3, true],
+  ['Altan Urag — Хүннү', 2026, 3, 4, true],
+  ['Magnolian Acoustic Night', 2026, 2, 5, true],
+  ['Шинэ жилийн гала тоглолт', 2026, 0, null, true],
+  ['Хурд — Rock Night', 2026, 1, 0, true],
+  ['Davaidasha & Friends', 2026, 3, 1, true],
+  ['Ариунаа — Хайрын дуунууд', 2026, 2, 2, true],
+  ['The HU — Unplugged', 2026, 1, 3, true],
+  ['Altan Urag Winter Fest', 2026, 4, 4, true],
+  ['Magnolian — Year End Show', 2026, 0, 5, false],
+  ['Шинэ жилийн DJ үдэшлэг', 2026, 1, null, true],
+  ['Хурд — Acoustic', 2026, 2, 0, false],
+  ['Davaidasha — Summer Tour', 2026, 4, 1, false],
+  ['Наадмын баярын концерт', 2026, 4, null, false],
+  ['Ариунаа — Хаврын тоглолт', 2026, 2, 2, false],
+  ['The HU — Homecoming', 2025, 0, 3, false],
+  ['Altan Urag — 2025 Tour', 2025, 3, 4, false],
+  ['Magnolian Live 2025', 2025, 1, 5, false],
+  ['Хурд — Хуучин дуунууд', 2025, 3, 0, false],
+  ['Davaidasha — 2024 Tour', 2024, 1, 1, false],
+  ['Ариунаа — 2024 Гала', 2024, 2, 2, false],
+  ['The HU — Gereg Night', 2024, 0, 3, false],
 ];
 
 const buyers = [
@@ -64,64 +64,7 @@ const buyers = [
   'Т.Билгүүн',
   'Ж.Анужин',
   'П.Энхжин',
-  'Л.Сарнай',
-  'М.Төгөлдөр',
-  'Х.Мишээл',
 ];
-
-const DEMO = {
-  buyerName: 'Д.Тэмүүлэн',
-  buyerEmail: 'demo@ticketbooking.mn',
-  buyerPhone: '99112233',
-};
-const BANKS = ['Хаан банк', 'Голомт банк', 'ХХБ', 'Төрийн банк'];
-const TIER_ORDER = ['VIP', 'REGULAR', 'STANDING'];
-
-function transliterate(name) {
-  // имэйлд ашиглах энгийн латин хэлбэр (жишээ өгөгдөлд хангалттай)
-  const map = {
-    а: 'a',
-    б: 'b',
-    в: 'v',
-    г: 'g',
-    д: 'd',
-    е: 'e',
-    ё: 'yo',
-    ж: 'j',
-    з: 'z',
-    и: 'i',
-    й: 'i',
-    к: 'k',
-    л: 'l',
-    м: 'm',
-    н: 'n',
-    о: 'o',
-    ө: 'u',
-    п: 'p',
-    р: 'r',
-    с: 's',
-    т: 't',
-    у: 'u',
-    ү: 'u',
-    ф: 'f',
-    х: 'kh',
-    ц: 'ts',
-    ч: 'ch',
-    ш: 'sh',
-    щ: 'sh',
-    ъ: '',
-    ы: 'y',
-    ь: '',
-    э: 'e',
-    ю: 'yu',
-    я: 'ya',
-  };
-  return name
-    .toLowerCase()
-    .split('')
-    .map((ch) => (map[ch] !== undefined ? map[ch] : /[a-z0-9]/.test(ch) ? ch : ''))
-    .join('');
-}
 
 async function main() {
   // Дахин ажиллуулж болохуйц: эхлээд хүүхэд → эцэг дарааллаар устгана
@@ -135,34 +78,25 @@ async function main() {
   }
 
   const createdVenues = [];
-  for (const v of venues) createdVenues.push(await prisma.venue.create({ data: v }));
+  for (const name of venues) {
+    createdVenues.push(await prisma.venue.create({ data: { name } }));
+  }
 
   const createdOrganizers = [];
-  for (const o of organizers) createdOrganizers.push(await prisma.organizer.create({ data: o }));
+  for (const o of organizers) {
+    createdOrganizers.push(await prisma.organizer.create({ data: o }));
+  }
 
   const events = [];
   for (let i = 0; i < eventRows.length; i++) {
-    const [title, vIdx, oIdx, startsAt, isOpen, isFeatured, discount, image] = eventRows[i];
-    const date = new Date(startsAt);
-    const base = 89000 + (i % 5) * 10000;
+    const [title, year, vIdx, oIdx, isOpen] = eventRows[i];
     const event = await prisma.event.create({
       data: {
         title,
-        year: date.getFullYear(),
-        durationMin: 120 + (i % 4) * 30,
-        description: `${title} — Улаанбаатар хотод болох онцгой тоглолт. Шилдэг дуу, гэрэлтүүлэг, тайзны шоутай үдэш.`,
+        year,
+        durationMin: 90 + (i % 4) * 30,
+        description: `${title} — Улаанбаатар хотод болох тоглолт.`,
         isOpen,
-        isFeatured,
-        startsAt: date,
-        imageUrl: `/images/events/${image}.jpg`,
-        specialGuests: i % 3 === 0 ? 'Bold, Uka, Kiki' : i % 3 === 1 ? 'Rokit Bay' : null,
-        discountPercent: discount,
-        vipPrice: base + 70000,
-        vipCapacity: 30 + (i % 3) * 20,
-        regularPrice: base + 40000,
-        regularCapacity: 150 + (i % 4) * 50,
-        standingPrice: base,
-        standingCapacity: 300 + (i % 3) * 100,
         venueId: createdVenues[vIdx].id,
         organizerId: oIdx === null ? null : createdOrganizers[oIdx].id,
       },
@@ -170,47 +104,21 @@ async function main() {
     events.push(event);
   }
 
-  // 60 тасалбар: демо хэрэглэгчид 10, бусад 50
-  const tickets = [];
-  for (let i = 0; i < 10; i++) {
-    const event = events[i * 2];
-    tickets.push({ event, ...DEMO, tier: TIER_ORDER[i % 3], quantity: (i % 4) + 1 });
-  }
-  // 25 арга хэмжээ × 2 худалдан авагч = 50
+  // 60 тасалбар: эхний 10 арга хэмжээнд 3-аад, бусад 15-д 2-оод
   let n = 0;
   for (let e = 0; e < events.length; e++) {
-    for (let k = 0; k < 2; k++) {
-      const buyerName = buyers[(e + k * 7) % buyers.length];
-      tickets.push({
-        event: events[e],
-        buyerName,
-        buyerEmail: `${transliterate(buyerName)}@mail.mn`,
-        buyerPhone: `8800${String(1000 + n).slice(-4)}`,
-        tier: TIER_ORDER[(e + k) % 3],
-        quantity: ((e + k) % 5) + 1,
+    const count = e < 10 ? 3 : 2;
+    for (let k = 0; k < count; k++) {
+      await prisma.ticket.create({
+        data: {
+          quantity: ((e + k) % 5) + 1,
+          note: n % 6 === 0 ? 'Урд эгнээнд суумаар байна' : null,
+          buyerName: buyers[(e + k * 5) % buyers.length],
+          eventId: events[e].id,
+        },
       });
       n++;
     }
-  }
-  for (let i = 0; i < tickets.length; i++) {
-    const t = tickets[i];
-    // ~6 буцаалтын хүсэлт (2 нь демо хэрэглэгчийнх)
-    const refund = i % 10 === 3;
-    await prisma.ticket.create({
-      data: {
-        quantity: t.quantity,
-        note: i % 6 === 0 ? 'Урд эгнээнд суумаар байна' : null,
-        buyerName: t.buyerName,
-        buyerEmail: t.buyerEmail,
-        buyerPhone: t.buyerPhone,
-        tier: t.tier,
-        unitPrice: unitPrice(t.event, t.tier),
-        status: refund ? 'REFUND_REQUESTED' : 'PAID',
-        refundBank: refund ? BANKS[i % BANKS.length] : null,
-        refundAccount: refund ? `50${String(10000000 + i * 1234567).slice(0, 8)}` : null,
-        eventId: t.event.id,
-      },
-    });
   }
 
   const counts = await Promise.all([

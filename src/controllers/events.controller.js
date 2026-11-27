@@ -1,38 +1,16 @@
 import { prisma } from '../db.js';
 import { HttpError } from '../utils/HttpError.js';
 import { parsePagination, buildMeta } from '../utils/pagination.js';
-import {
-  parseIntParam,
-  parseBoolParam,
-  parseEnumParam,
-  parseStringParam,
-  parseDateParam,
-} from '../utils/query.js';
-import { countSold, buildStats } from '../utils/pricing.js';
+import { parseIntParam, parseBoolParam, parseEnumParam, parseStringParam } from '../utils/query.js';
 
-const SORT_FIELDS = ['title', 'year', 'durationMin', 'createdAt', 'startsAt'];
+const SORT_FIELDS = ['title', 'year', 'durationMin', 'createdAt'];
 const listInclude = { venue: true, organizer: true };
 
 // ?sort=year&order=asc → Prisma orderBy (id-аар хоёрдогч эрэмбэ)
 function parseSort(query) {
   const sort = parseEnumParam(query, 'sort', SORT_FIELDS, 'createdAt');
   const order = parseEnumParam(query, 'order', ['asc', 'desc'], 'desc');
-  const first =
-    sort === 'startsAt' ? { startsAt: { sort: order, nulls: 'last' } } : { [sort]: order };
-  return [first, { id: order }];
-}
-
-// Хуудсанд байгаа арга хэмжээ бүрт "sold" нэмнэ — НЭГ л query-ээр
-async function attachSold(events) {
-  const ids = events.map((e) => e.id);
-  const tickets = await prisma.ticket.findMany({
-    where: { eventId: { in: ids }, status: { not: 'REFUNDED' } },
-    select: { eventId: true, tier: true, quantity: true },
-  });
-  return events.map((event) => ({
-    ...event,
-    sold: countSold(tickets.filter((t) => t.eventId === event.id)),
-  }));
+  return [{ [sort]: order }, { id: order }];
 }
 
 // Жагсаалтын нийтлэг хэсэг: findMany + count нэг ижил where-тэй.
@@ -44,7 +22,7 @@ export async function listEventsWhere(where, query) {
     prisma.event.findMany({ where, orderBy, skip, take, include: listInclude }),
     prisma.event.count({ where }),
   ]);
-  return { data: await attachSold(events), meta: buildMeta(page, limit, total) };
+  return { data: events, meta: buildMeta(page, limit, total) };
 }
 
 // GET /events — бүх шүүлтүүр хослож болно
@@ -93,12 +71,6 @@ export async function listEvents(req, res) {
   const isOpen = parseBoolParam(query, 'isOpen');
   if (isOpen !== undefined) where.isOpen = isOpen;
 
-  const isFeatured = parseBoolParam(query, 'isFeatured');
-  if (isFeatured !== undefined) where.isFeatured = isFeatured;
-
-  const day = parseDateParam(query, 'date');
-  if (day) where.startsAt = day;
-
   // Бонус: тасалбарын дундаж тоо ширхэг >= minQuantity
   const minQuantity = parseIntParam(query, 'minQuantity', { min: 1, max: 5 });
   if (minQuantity !== undefined) {
@@ -120,12 +92,19 @@ export async function getEvent(req, res) {
   });
   if (!event) throw new HttpError(404, 'Арга хэмжээ олдсонгүй');
 
-  const tickets = await prisma.ticket.findMany({
-    where: { eventId: event.id, status: { not: 'REFUNDED' } },
-    select: { tier: true, quantity: true, unitPrice: true },
+  // Бонус: тасалбарын нийт болон дундаж тоо ширхэг
+  const agg = await prisma.ticket.aggregate({
+    where: { eventId: event.id },
+    _sum: { quantity: true },
+    _avg: { quantity: true },
   });
-  const stats = buildStats(tickets);
-  res.json({ ...event, sold: stats.sold, stats });
+  const avg = agg._avg.quantity || 0;
+  const stats = {
+    ticketCount: event._count.tickets,
+    totalQuantity: agg._sum.quantity || 0,
+    avgQuantity: Math.round(avg * 10) / 10,
+  };
+  res.json({ ...event, stats });
 }
 
 // POST /events — байхгүй venueId/organizerId → P2003 → 400 (errorHandler)
@@ -134,18 +113,8 @@ export async function createEvent(req, res) {
   res.status(201).json(event);
 }
 
-// PATCH /events/:id — зөвхөн илгээсэн талбаруудыг өөрчилнө
+// PATCH /events/:id — зөвхөн илгээсэн талбаруудыг өөрчилнө, байхгүй id → P2025 → 404
 export async function updateEvent(req, res) {
-  const current = await prisma.event.findUnique({ where: { id: req.id } });
-  if (!current) throw new HttpError(404, 'Арга хэмжээ олдсонгүй');
-
-  // Шинэ болон хуучин утгыг нийлүүлээд он таарч байгааг шалгана
-  const merged = { ...current, ...req.body };
-  if (merged.startsAt && merged.startsAt.getFullYear() !== merged.year) {
-    const field = req.body.startsAt !== undefined ? 'startsAt' : 'year';
-    throw new HttpError(400, 'startsAt-ийн он year-тэй таарахгүй байна', field);
-  }
-
   const event = await prisma.event.update({
     where: { id: req.id },
     data: req.body,
