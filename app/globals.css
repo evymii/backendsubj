@@ -78,9 +78,10 @@
   --brand: #00b7f4;
   --brand-foreground: #18181b;
   --surface: #f4f4f5;
-  --tier-vip: #00b7f4;
-  --tier-regular: #71717a;
-  --tier-standing: #ec4899;
+  /* Tier colors from the stage plan (297:6519); standing darkened for contrast on white */
+  --tier-vip: #4651c9;
+  --tier-regular: #c772c4;
+  --tier-standing: #9b9be6;
   --chart-1: #00b7f4;
   --chart-2: #71717a;
   --chart-3: #ec4899;
@@ -119,9 +120,9 @@
   --brand: #00b7f4;
   --brand-foreground: #18181b;
   --surface: #131313;
-  --tier-vip: #00b7f4;
-  --tier-regular: #fafafa;
-  --tier-standing: #ec4899;
+  --tier-vip: #4651c9;
+  --tier-regular: #c772c4;
+  --tier-standing: #d7d7f8;
 }
 
 @layer base {
