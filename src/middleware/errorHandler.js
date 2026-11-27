@@ -16,9 +16,9 @@ function uniqueField(meta) {
   return undefined;
 }
 
-// P2003: meta.field_name нь "Event_venueId_fkey (index)" гэх мэт байна
+// P2003: meta.constraint (эсвэл meta.field_name) нь "Event_venueId_fkey" гэх мэт байна
 function foreignKeyField(meta) {
-  const name = meta && meta.field_name;
+  const name = meta && (meta.constraint || meta.field_name);
   if (typeof name !== 'string') return undefined;
   if (name.includes('venueId')) return 'venueId';
   if (name.includes('organizerId')) return 'organizerId';
@@ -61,6 +61,12 @@ export function errorHandler(err, req, res, _next) {
       // POST/PATCH үед: илгээсэн id-тай бичлэг байхгүй
       return send(res, 400, `${field || 'Холбоос'} буруу байна: ийм бичлэг байхгүй`, field);
     }
+  }
+
+  // onDelete: Restrict зөрчвөл PostgreSQL 23001 код буцаадаг. Prisma 6 үүнийг
+  // P2003 болгодоггүй тул энд шууд шалгана: байршилд арга хэмжээ байгаа → 409
+  if (err instanceof Prisma.PrismaClientUnknownRequestError && err.message.includes('23001')) {
+    return send(res, 409, 'Энэ байршилд арга хэмжээ бүртгэлтэй тул устгах боломжгүй');
   }
 
   if (err instanceof Prisma.PrismaClientValidationError) {

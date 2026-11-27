@@ -82,6 +82,10 @@ async function main() {
   await prisma.event.deleteMany();
   await prisma.organizer.deleteMany();
   await prisma.venue.deleteMany();
+  // id-г 1-ээс дахин эхлүүлнэ (жишээ нь /events/1 үргэлж байна)
+  for (const table of ['Ticket', 'Event', 'Organizer', 'Venue']) {
+    await prisma.$executeRawUnsafe(`ALTER SEQUENCE "${table}_id_seq" RESTART WITH 1`);
+  }
 
   const createdVenues = [];
   for (const v of venues) createdVenues.push(await prisma.venue.create({ data: v }));
