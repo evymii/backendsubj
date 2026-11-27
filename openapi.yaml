@@ -8,7 +8,7 @@ info:
 
     Алдааны хариу бүр `{ "message": "...", "field": "..." }` хэлбэртэй. `field` нь зөвхөн тодорхой талбарын алдаанд ирнэ.
 servers:
-  - url: http://localhost:4000
+  - url: http://localhost:8100
 tags:
   - name: Venues
     description: Байршил (A)

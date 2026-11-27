@@ -4,8 +4,8 @@
 
 |            |                                                                      |
 | ---------- | -------------------------------------------------------------------- |
-| Оюутан     | Амармөрөн, IO Institute (UFE)                                        |
-| Оюутны код | `<STUDENT_CODE>` (сүүлийн орон **3**)                                |
+| Оюутан     | Mio                                                                  |
+| Оюутны код | `b25fm1243` (сүүлийн орон **3**)                                     |
 | Сэдэв      | **Арга хэмжээ** — Venue (A) · Organizer (D) · Event (B) · Ticket (C) |
 
 ## Төслийн тухай
@@ -18,28 +18,66 @@
 
 ## Шаардлага
 
-- Node.js 22+
-- PostgreSQL 16 эсвэл 17 (локал эсвэл Docker)
-
-Docker ашиглах бол:
-
-```bash
-docker run --name ticket-pg -e POSTGRES_PASSWORD=password -p 5432:5432 -d postgres:17
-```
+- Node.js 22+ (`node -v`)
+- PostgreSQL 16+ ажиллаж байх (`psql --version`)
 
 ## Суулгах, ажиллуулах
+
+### 1. Код татах, сан суулгах
 
 ```bash
 git clone <repo-url> bd
 cd bd
 npm install
-cp .env.example .env          # DATABASE_URL-аа өөрийн PostgreSQL-д тааруулна
-npx prisma migrate dev        # хүснэгтүүдийг үүсгэнэ
-npm run seed                  # жишээ өгөгдөл: 5 байршил, 6 зохион байгуулагч, 25 арга хэмжээ, 60 тасалбар
-npm run dev                   # http://localhost:4000
 ```
 
-Дараа нь **http://localhost:4000/docs** хаягаар Swagger-ийг нээж, "Try it out" дарж туршина.
+### 2. PostgreSQL дээр database үүсгэх
+
+```bash
+createdb -U postgres ticket_booking
+```
+
+эсвэл `psql -U postgres` дотор:
+
+```sql
+CREATE DATABASE ticket_booking;
+```
+
+Docker ашиглах бол (database нь автоматаар үүснэ):
+
+```bash
+docker run --name ticket-pg -e POSTGRES_PASSWORD=password -e POSTGRES_DB=ticket_booking -p 5432:5432 -d postgres:17
+```
+
+### 3. `.env` файл үүсгэх
+
+```bash
+cp .env.example .env
+```
+
+`.env` доторх `DATABASE_URL`-ийн хэрэглэгчийн нэр, нууц үг, порт нь өөрийн PostgreSQL-тэй таарах ёстой:
+
+```
+DATABASE_URL="postgresql://ХЭРЭГЛЭГЧ:НУУЦ_ҮГ@localhost:5432/ticket_booking"
+PORT=8100
+CORS_ORIGIN=http://localhost:3000
+```
+
+### 4. Хүснэгт үүсгэх, жишээ өгөгдөл оруулах
+
+```bash
+npx prisma migrate dev        # migration-уудыг ажиллуулж 4 хүснэгт үүсгэнэ
+npm run seed                  # 5 байршил, 6 зохион байгуулагч, 25 арга хэмжээ, 60 тасалбар
+```
+
+### 5. Сервер асаах
+
+```bash
+npm run dev
+```
+
+Терминалд `Server: http://localhost:8100` гарна. Дараа нь **http://localhost:8100/docs** хаягаар
+Swagger-ийг нээж, "Try it out" дарж туршина. `http://localhost:8100/health` → `{ "status": "ok" }`.
 
 | Скрипт                            | Үйлдэл                                                           |
 | --------------------------------- | ---------------------------------------------------------------- |
@@ -49,11 +87,15 @@ npm run dev                   # http://localhost:4000
 | `npm run studio`                  | Prisma Studio                                                    |
 | `npm run lint` / `npm run format` | ESLint / Prettier                                                |
 
-Postman: `postman_collection.json`-ийг import хийгээд хавтсуудыг дарааллаар нь (Collection Runner) ажиллуулна.
-`baseUrl` хувьсагч анхдагчаар `http://localhost:4000`.
+Postman (эсвэл Thunder Client): `postman_collection.json`-ийг import хийгээд хавтсуудыг дарааллаар нь
+ажиллуулна. `baseUrl` хувьсагч анхдагчаар `http://localhost:8100`.
 
-> 4000 порт өөр програмд эзлэгдсэн бол `.env` дотор `PORT=4100` гэж өөрчилнө.
-> Эзлэгдсэн үед сервер "Сервер асаж чадсангүй: ... EADDRINUSE" гэж хэвлээд зогсоно.
+### Асуудал гарвал
+
+- **`P1001: Can't reach database server`** — PostgreSQL асаагүй эсвэл `DATABASE_URL`-ийн порт буруу.
+- **`P1000: Authentication failed`** — `DATABASE_URL`-ийн хэрэглэгчийн нэр / нууц үг буруу.
+- **`Сервер асаж чадсангүй: ... EADDRINUSE`** — 8100 портыг өөр програм эзэлсэн. `.env` дотор `PORT`-ыг
+  өөр сул порт болгоно (жишээ нь `PORT=8200`).
 
 ## Endpoint-ууд
 
