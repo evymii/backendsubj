@@ -1,6 +1,5 @@
 import { Router } from "express";
-import { validateId } from "../middleware/validateId.js";
-import { validateOrganizer } from "../middleware/validate.js";
+import { validateId, validateOrganizer } from "../middleware/validate.js";
 import * as c from "../controllers/organizers.controller.js";
 
 const router = Router();

@@ -6,6 +6,16 @@ import { HttpError } from "../utils/HttpError.js";
 const MAX_ID = 2147483647; // PostgreSQL Int-ийн дээд хязгаар
 const thisYear = () => new Date().getFullYear();
 
+// :id нь зөвхөн эерэг бүхэл тоо байх ёстой ("abc", "0", "1.5", "-3" → 400)
+export function validateId(req, res, next) {
+  const raw = req.params.id;
+  if (!/^\d+$/.test(raw) || Number(raw) <= 0 || Number(raw) > MAX_ID) {
+    throw new HttpError(400, "id нь эерэг бүхэл тоо байх ёстой", "id");
+  }
+  req.id = Number(raw);
+  next();
+}
+
 // Бүх model-д нийтлэг: body объект эсэх, байхгүй талбар, заавал талбар
 function checkBody(req, allowed, required) {
   const body = req.body;

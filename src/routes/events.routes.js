@@ -1,6 +1,5 @@
 import { Router } from "express";
-import { validateId } from "../middleware/validateId.js";
-import { validateEvent, validateTicketCreate } from "../middleware/validate.js";
+import { validateId, validateEvent, validateTicketCreate } from "../middleware/validate.js";
 import * as events from "../controllers/events.controller.js";
 import * as tickets from "../controllers/tickets.controller.js";
 

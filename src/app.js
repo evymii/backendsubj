@@ -6,8 +6,7 @@ import swaggerUi from "swagger-ui-express";
 import YAML from "yaml";
 import routes from "./routes/index.js";
 import { logger } from "./middleware/logger.js";
-import { notFound } from "./middleware/notFound.js";
-import { errorHandler } from "./middleware/errorHandler.js";
+import { notFound, errorHandler } from "./middleware/error.js";
 
 const app = express();
 const PORT = process.env.PORT || 8100;

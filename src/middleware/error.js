@@ -1,5 +1,10 @@
 import { HttpError } from "../utils/HttpError.js";
 
+// Ямар ч route таараагүй үед
+export function notFound(req, res) {
+  res.status(404).json({ message: "Хаяг олдсонгүй" });
+}
+
 // Prisma-гийн алдааны кодыг HTTP статус болгох ЦОР ГАНЦ газар.
 // Хариу үргэлж { message, field } хэлбэртэй (field нь undefined бол JSON-д орохгүй).
 export function errorHandler(err, req, res, next) {

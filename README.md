@@ -149,7 +149,7 @@ Postman (эсвэл Thunder Client): `postman_collection.json`-ийг import х�
 | Event → Ticket    | **Cascade**  | Арга хэмжээ устахад түүний **бүх тасалбар хамт устна**                           | Арга хэмжээгүй тасалбар утгагүй, "өнчин" мөр үлдэхгүй.                                                                     |
 
 Тэмдэглэл: PostgreSQL дээр `Restrict` зөрчигдөхөд `23001` код ирдэг ба Prisma 6 үүнийг `P2003` болгодоггүй.
-Тиймээс `errorHandler.js` хоёуланг нь 409 болгоно. `P2003` нь DELETE дээр 409 (холбоотой бичлэг байна),
+Тиймээс `error.js` хоёуланг нь 409 болгоно. `P2003` нь DELETE дээр 409 (холбоотой бичлэг байна),
 POST/PATCH дээр **400** (илгээсэн `venueId`/`organizerId`-тай бичлэг байхгүй, өөрөөр хэлбэл клиентийн өгөгдөл буруу).
 
 ## Модель
@@ -173,7 +173,7 @@ POST/PATCH дээр **400** (илгээсэн `venueId`/`organizerId`-тай б�
   `"   "` нь хоосон текст.
 - Тасалбар засахад зөвхөн `quantity`, `note` (`buyerName`, `eventId` засагдахгүй).
 - Нэг хүн нэг арга хэмжээнд хоёр удаа тасалбар авбал **409**. Үүнийг database-ийн түвшинд
-  `@@unique([eventId, buyerName])`-ээр хориглодог (Prisma `P2002` → `errorHandler.js` → 409).
+  `@@unique([eventId, buyerName])`-ээр хориглодог (Prisma `P2002` → `error.js` → 409).
 - Борлуулалт хаагдсан (`isOpen: false`) арга хэмжээнд тасалбар авбал мөн **409**.
 
 ## Бонус
@@ -197,10 +197,8 @@ src/db.js                       Ганц PrismaClient
 src/routes/                     Зөвхөн хаяг → middleware → controller холболт
 src/controllers/                Prisma-г зөвхөн энд дуудна (list, getOne, create, update, remove)
 src/middleware/logger.js        "METHOD URL STATUS 12ms" хэвлэнэ
-src/middleware/validate.js      Model бүрийн body шалгалт
-src/middleware/validateId.js    :id → эерэг бүхэл тоо, үгүй бол 400
-src/middleware/notFound.js      404 "Хаяг олдсонгүй"
-src/middleware/errorHandler.js  Prisma-гийн кодыг HTTP статус болгох цорын ганц газар
+src/middleware/validate.js      validateId (:id → эерэг бүхэл тоо) + model бүрийн body шалгалт
+src/middleware/error.js         notFound (404) + errorHandler (Prisma-гийн кодыг статус болгох цорын ганц газар)
 src/utils/HttpError.js          status, message, field-тэй алдааны класс
 src/utils/query.js              Query параметр шалгах (int, bool, enum, text) + хуудаслалт
 openapi.yaml                    Swagger баримт (/docs)
