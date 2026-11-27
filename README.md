@@ -17,7 +17,7 @@ react-hook-form + zod · sonner.
 
 ## Run
 
-Requires the API from `bd/` running (default `http://localhost:4000`) with seeded data.
+Requires the API from `bd/` running (default `http://localhost:8100`) with seeded data.
 
 ```bash
 cd fd
