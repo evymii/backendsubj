@@ -62,7 +62,11 @@ function checkField(key, value, rule) {
 
   if (rule.type === 'date') {
     if (typeof value !== 'string' || !DATE_RE.test(value) || Number.isNaN(Date.parse(value))) {
-      throw new HttpError(400, `${key} нь ISO огноо байх ёстой (жишээ: 2026-12-05T19:00:00+08:00)`, key);
+      throw new HttpError(
+        400,
+        `${key} нь ISO огноо байх ёстой (жишээ: 2026-12-05T19:00:00+08:00)`,
+        key,
+      );
     }
     return new Date(value);
   }

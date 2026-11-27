@@ -97,7 +97,11 @@ export async function updateTicket(req, res) {
       throw new HttpError(400, 'Буцаалтын хүсэлтэд refundBank заавал шаардлагатай', 'refundBank');
     }
     if (!body.refundAccount) {
-      throw new HttpError(400, 'Буцаалтын хүсэлтэд refundAccount заавал шаардлагатай', 'refundAccount');
+      throw new HttpError(
+        400,
+        'Буцаалтын хүсэлтэд refundAccount заавал шаардлагатай',
+        'refundAccount',
+      );
     }
   }
 

@@ -17,7 +17,8 @@ const listInclude = { venue: true, organizer: true };
 function parseSort(query) {
   const sort = parseEnumParam(query, 'sort', SORT_FIELDS, 'createdAt');
   const order = parseEnumParam(query, 'order', ['asc', 'desc'], 'desc');
-  const first = sort === 'startsAt' ? { startsAt: { sort: order, nulls: 'last' } } : { [sort]: order };
+  const first =
+    sort === 'startsAt' ? { startsAt: { sort: order, nulls: 'last' } } : { [sort]: order };
   return [first, { id: order }];
 }
 
@@ -68,7 +69,11 @@ export async function listEvents(req, res) {
   const hasOrganizer = parseBoolParam(query, 'hasOrganizer');
   if (hasOrganizer === false) {
     if (organizerId !== undefined) {
-      throw new HttpError(400, 'organizerId болон hasOrganizer=false зэрэг байж болохгүй', 'hasOrganizer');
+      throw new HttpError(
+        400,
+        'organizerId болон hasOrganizer=false зэрэг байж болохгүй',
+        'hasOrganizer',
+      );
     }
     where.organizerId = null;
   }

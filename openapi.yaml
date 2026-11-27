@@ -433,7 +433,8 @@ paths:
         content:
           application/json:
             schema: { $ref: '#/components/schemas/TicketUpdate' }
-            example: { status: 'REFUND_REQUESTED', refundBank: 'Хаан банк', refundAccount: '5012345678' }
+            example:
+              { status: 'REFUND_REQUESTED', refundBank: 'Хаан банк', refundAccount: '5012345678' }
       responses:
         '200':
           description: Амжилттай
@@ -447,11 +448,16 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
               examples:
                 quantity:
-                  value: { message: 'quantity нь 1-5 хооронд бүхэл тоо байх ёстой', field: 'quantity' }
+                  value:
+                    { message: 'quantity нь 1-5 хооронд бүхэл тоо байх ёстой', field: 'quantity' }
                 capacity:
                   value: { message: 'Үлдэгдэл хүрэлцэхгүй', field: 'quantity' }
                 refund:
-                  value: { message: 'Буцаалтын хүсэлтэд refundBank заавал шаардлагатай', field: 'refundBank' }
+                  value:
+                    {
+                      message: 'Буцаалтын хүсэлтэд refundBank заавал шаардлагатай',
+                      field: 'refundBank',
+                    }
                 notEditable:
                   value: { message: 'buyerName талбарыг илгээх боломжгүй', field: 'buyerName' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -486,7 +492,8 @@ components:
     EventSort:
       name: sort
       in: query
-      schema: { type: string, enum: [title, year, durationMin, createdAt, startsAt], default: createdAt }
+      schema:
+        { type: string, enum: [title, year, durationMin, createdAt, startsAt], default: createdAt }
     TicketSort:
       name: sort
       in: query
@@ -630,7 +637,8 @@ components:
       additionalProperties: false
       properties:
         name: { type: string, maxLength: 100 }
-        foundedYear: { type: integer, nullable: true, minimum: 1900, description: '1900 … одоогийн он' }
+        foundedYear:
+          { type: integer, nullable: true, minimum: 1900, description: '1900 … одоогийн он' }
     OrganizerUpdate:
       type: object
       minProperties: 1
@@ -660,8 +668,15 @@ components:
         description: { type: string, nullable: true }
         isOpen: { type: boolean, default: true }
         isFeatured: { type: boolean, default: false }
-        startsAt: { type: string, format: date-time, nullable: true, description: 'Он нь year-тэй таарах ёстой' }
-        imageUrl: { type: string, nullable: true, description: 'http://, https:// эсвэл / -ээр эхэлнэ' }
+        startsAt:
+          {
+            type: string,
+            format: date-time,
+            nullable: true,
+            description: 'Он нь year-тэй таарах ёстой',
+          }
+        imageUrl:
+          { type: string, nullable: true, description: 'http://, https:// эсвэл / -ээр эхэлнэ' }
         specialGuests: { type: string, nullable: true, description: 'Таслалаар тусгаарласан' }
         discountPercent: { type: integer, minimum: 0, maximum: 90, default: 0 }
         vipPrice: { type: integer, minimum: 0 }

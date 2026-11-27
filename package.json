@@ -37,5 +37,12 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "nodemonConfig": {
+    "watch": [
+      "src",
+      "openapi.yaml"
+    ],
+    "ext": "js,yaml"
   }
 }

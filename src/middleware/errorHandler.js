@@ -45,7 +45,12 @@ export function errorHandler(err, req, res, _next) {
     if (err.code === 'P2002') {
       const field = uniqueField(err.meta);
       if (field === 'buyerName') {
-        return send(res, 409, 'Энэ худалдан авагч энэ арга хэмжээнд аль хэдийн тасалбар авсан байна', field);
+        return send(
+          res,
+          409,
+          'Энэ худалдан авагч энэ арга хэмжээнд аль хэдийн тасалбар авсан байна',
+          field,
+        );
       }
       return send(res, 409, `${field || 'Утга'} давхардсан байна`, field);
     }
