@@ -1,7 +1,7 @@
 import { request } from "./client";
 import type { Event, Paginated, Venue } from "@/lib/types";
 
-export type VenueInput = { name: string; address: string | null };
+export type VenueInput = { name: string };
 
 export const listVenues = (query: { page?: number | string; limit?: number } = {}) =>
   request<Paginated<Venue>>("/venues", { query });

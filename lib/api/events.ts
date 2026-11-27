@@ -1,21 +1,20 @@
 import { request } from "./client";
 import type { Event, EventDetail, EventInput, Paginated, Ticket } from "@/lib/types";
 
+/** Every GET /events query parameter (values come straight from the URL). */
 export type EventFilters = {
   q?: string;
-  venueId?: number | string;
-  organizerId?: number | string;
-  hasOrganizer?: boolean | string;
-  minYear?: number | string;
-  maxYear?: number | string;
-  isOpen?: boolean | string;
-  isFeatured?: boolean | string;
-  date?: string;
-  minQuantity?: number | string;
-  sort?: "title" | "year" | "durationMin" | "createdAt" | "startsAt" | string;
-  order?: "asc" | "desc" | string;
+  venueId?: string;
+  organizerId?: string;
+  hasOrganizer?: string;
+  minYear?: string;
+  maxYear?: string;
+  isOpen?: string;
+  minQuantity?: string;
+  sort?: string;
+  order?: string;
   page?: number | string;
-  limit?: number | string;
+  limit?: number;
 };
 
 export const listEvents = (query: EventFilters = {}) =>
