@@ -1,4 +1,4 @@
-import { HttpError } from '../utils/HttpError.js';
+import { HttpError } from "../utils/HttpError.js";
 
 const MAX_INT = 2147483647; // PostgreSQL Int-ийн дээд хязгаар
 
@@ -6,7 +6,7 @@ const MAX_INT = 2147483647; // PostgreSQL Int-ийн дээд хязгаар
 export function validateId(req, res, next) {
   const raw = req.params.id;
   if (!/^\d+$/.test(raw) || Number(raw) <= 0 || Number(raw) > MAX_INT) {
-    throw new HttpError(400, 'id нь эерэг бүхэл тоо байх ёстой', 'id');
+    throw new HttpError(400, "id нь эерэг бүхэл тоо байх ёстой", "id");
   }
   req.id = Number(raw);
   next();

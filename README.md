@@ -166,11 +166,12 @@ POST/PATCH дээр **400** (илгээсэн `venueId`/`organizerId`-тай б�
 
 ## Валидаци
 
-- `src/utils/rules.js` — модель бүрийн дүрэм өгөгдөл хэлбэрээр (төрөл, required, nullable, min/max, maxLength).
-- `src/middleware/validate.js` — `validate(rules)` POST дээр бүх required талбарыг шаардана;
-  `validate(rules, { partial: true })` PATCH дээр зөвхөн илгээсэн талбарыг шалгана, хоосон `{}` → 400.
-- Мэдэгдэхгүй талбар (`id`, `createdAt`, `eventId` …) → 400. Төрлийг хатуу шалгана: `"5"` нь бүхэл тоо биш, `"   "` нь хоосон текст.
-- Тасалбар үүсгэх (`ticketCreateRules`) болон засах (`ticketUpdateRules`) дүрэм тусдаа: засахад зөвхөн `quantity`, `note`.
+- `src/middleware/validate.js` — model бүр өөрийн функцтэй: `validateVenue`, `validateOrganizer`, `validateEvent`,
+  `validateTicketCreate`, `validateTicketUpdate`. POST дээр заавал талбаруудыг шаардана, PATCH дээр зөвхөн ирсэн
+  талбарыг шалгана, хоосон `{}` → 400.
+- Model-д байхгүй талбар (`{ "id": 5 }`, `{ "createdAt": "..." }`) → 400. Төрлийг хатуу шалгана: `"5"` нь бүхэл тоо биш,
+  `"   "` нь хоосон текст.
+- Тасалбар засахад зөвхөн `quantity`, `note` (`buyerName`, `eventId` засагдахгүй).
 - Нэг хүн нэг арга хэмжээнд хоёр удаа тасалбар авбал **409**. Үүнийг database-ийн түвшинд
   `@@unique([eventId, buyerName])`-ээр хориглодог (Prisma `P2002` → `errorHandler.js` → 409).
 - Борлуулалт хаагдсан (`isOpen: false`) арга хэмжээнд тасалбар авбал мөн **409**.
@@ -188,31 +189,29 @@ POST/PATCH дээр **400** (илгээсэн `venueId`/`organizerId`-тай б�
 ## Кодын бүтэц
 
 ```
-prisma/schema.prisma        4 модель, 3 холбоос, onDelete дүрмүүд
-prisma/migrations/          Prisma migration-ууд
-prisma/seed.js              Дахин ажиллуулж болох жишээ өгөгдөл (5/6/25/60)
-src/app.js                  Express app: cors, json, logger, routes, /health, /docs, notFound, errorHandler, listen
-src/db.js                   Ганц PrismaClient
-src/routes/                 Зөвхөн зам → middleware → controller холболт
-src/controllers/            Бүх Prisma дуудлага энд (бизнес логик)
-src/middleware/logger.js    "METHOD URL STATUS 12ms" хэвлэнэ
-src/middleware/validate.js  Body-г rules.js-ийн дагуу шалгана (POST / PATCH partial)
-src/middleware/validateId.js  :id → эерэг бүхэл тоо, үгүй бол 400
-src/middleware/notFound.js  404 "Хаяг олдсонгүй"
-src/middleware/errorHandler.js  HttpError, JSON алдаа, Prisma кодуудыг HTTP статус руу хөрвүүлэх цорын ганц газар
-src/utils/HttpError.js      status, message, field-тэй алдааны класс
-src/utils/rules.js          Модель бүрийн валидацийн дүрэм (өгөгдөл)
-src/utils/query.js          Query параметр шалгах (int, bool, enum, string) → буруу бол 400
-src/utils/pagination.js     page/limit унших, meta үүсгэх
-openapi.yaml                Swagger баримт (/docs)
-postman_collection.json     59 хүсэлт, 32 алдааны тохиолдол
+prisma/schema.prisma            4 модель, 3 холбоос, @@unique, onDelete дүрмүүд
+prisma/migrations/              Prisma migration
+prisma/seed.js                  Дахин ажиллуулж болох жишээ өгөгдөл (5/6/25/60)
+src/app.js                      Express app: cors, json, logger, routes, /health, /docs, notFound, errorHandler
+src/db.js                       Ганц PrismaClient
+src/routes/                     Зөвхөн хаяг → middleware → controller холболт
+src/controllers/                Prisma-г зөвхөн энд дуудна (list, getOne, create, update, remove)
+src/middleware/logger.js        "METHOD URL STATUS 12ms" хэвлэнэ
+src/middleware/validate.js      Model бүрийн body шалгалт
+src/middleware/validateId.js    :id → эерэг бүхэл тоо, үгүй бол 400
+src/middleware/notFound.js      404 "Хаяг олдсонгүй"
+src/middleware/errorHandler.js  Prisma-гийн кодыг HTTP статус болгох цорын ганц газар
+src/utils/HttpError.js          status, message, field-тэй алдааны класс
+src/utils/query.js              Query параметр шалгах (int, bool, enum, text) + хуудаслалт
+openapi.yaml                    Swagger баримт (/docs)
+postman_collection.json         59 хүсэлт, 32 алдааны тохиолдол
 ```
 
 ### Шинэ шүүлтүүр нэмэх жишээ (`?minDuration=60`)
 
-`src/controllers/events.controller.js`-ийн `listEvents` дотор:
+`src/controllers/events.controller.js`-ийн `list` функц дотор:
 
 ```js
-const minDuration = parseIntParam(query, 'minDuration', { min: 1, max: 1440 });
+const minDuration = queryInt(query, "minDuration", 1, 1440);
 if (minDuration !== undefined) where.durationMin = { gte: minDuration };
 ```

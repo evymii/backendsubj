@@ -1,89 +1,118 @@
-import { HttpError } from '../utils/HttpError.js';
+import { HttpError } from "../utils/HttpError.js";
 
-// min / max нь тоо эсвэл функц (жишээ нь "одоогийн он + 1") байж болно
-function limit(value) {
-  return typeof value === 'function' ? value() : value;
-}
+// POST, PATCH-ийн body-г шалгана. Model бүр өөрийн validate функцтэй.
+// POST: заавал талбарууд байх ёстой. PATCH: зөвхөн ирсэн талбарыг шалгана.
 
-// Нэг талбарыг шалгаж, хадгалах утгыг буцаана. Буруу бол HttpError шидэнэ.
-function checkField(key, value, rule) {
-  if (value === null) {
-    if (rule.nullable) return null;
-    throw new HttpError(400, `${key} null байж болохгүй`, key);
+const MAX_ID = 2147483647; // PostgreSQL Int-ийн дээд хязгаар
+const thisYear = () => new Date().getFullYear();
+
+// Бүх model-д нийтлэг: body объект эсэх, байхгүй талбар, заавал талбар
+function checkBody(req, allowed, required) {
+  const body = req.body;
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    throw new HttpError(400, "Body нь JSON объект байх ёстой");
   }
 
-  if (rule.type === 'string') {
-    if (typeof value !== 'string' || value.trim() === '') {
-      throw new HttpError(400, `${key} нь хоосон биш текст байх ёстой`, key);
+  // Model-д байхгүй талбар ({ "id": 5 }, { "createdAt": "..." }) → 400
+  for (const key of Object.keys(body)) {
+    if (!allowed.includes(key)) {
+      throw new HttpError(400, `${key} талбарыг илгээх боломжгүй`, key);
     }
-    const text = value.trim();
-    if (rule.maxLength && text.length > rule.maxLength) {
-      throw new HttpError(400, `${key} хамгийн ихдээ ${rule.maxLength} тэмдэгт байна`, key);
-    }
-    return text;
   }
 
-  if (rule.type === 'int') {
-    const min = limit(rule.min);
-    const max = limit(rule.max);
-    const ok =
-      typeof value === 'number' &&
-      Number.isInteger(value) &&
-      (min === undefined || value >= min) &&
-      (max === undefined || value <= max);
-    if (!ok) {
-      throw new HttpError(400, `${key} нь ${min}-${max} хооронд бүхэл тоо байх ёстой`, key);
+  if (req.method === "PATCH") {
+    if (Object.keys(body).length === 0) {
+      throw new HttpError(400, "Өөрчлөх талбар илгээгээгүй байна");
     }
-    return value;
-  }
-
-  if (rule.type === 'boolean') {
-    if (typeof value !== 'boolean') {
-      throw new HttpError(400, `${key} нь true эсвэл false байх ёстой`, key);
-    }
-    return value;
-  }
-
-  throw new Error(`Тодорхойгүй дүрмийн төрөл: ${rule.type}`);
-}
-
-// validate(rules) — POST: бүх required талбар заавал
-// validate(rules, { partial: true }) — PATCH: зөвхөн илгээсэн талбаруудыг шалгана
-export function validate(rules, { partial = false } = {}) {
-  return (req, res, next) => {
-    const body = req.body;
-
-    // 1. body нь энгийн объект байх ёстой (массив, null биш)
-    if (typeof body !== 'object' || body === null || Array.isArray(body)) {
-      throw new HttpError(400, 'Хүсэлтийн body нь JSON объект байх ёстой');
-    }
-
-    // 2. Мэдэгдэхгүй талбар (id, createdAt гэх мэт) → 400
-    for (const key of Object.keys(body)) {
-      if (!Object.hasOwn(rules, key)) {
-        throw new HttpError(400, `${key} талбарыг илгээх боломжгүй`, key);
+  } else {
+    for (const key of required) {
+      if (body[key] === undefined) {
+        throw new HttpError(400, `${key} заавал шаардлагатай`, key);
       }
     }
+  }
+  return body;
+}
 
-    // 3. PATCH дээр хоосон body → 400
-    if (partial && Object.keys(body).length === 0) {
-      throw new HttpError(400, 'Өөрчлөх талбар илгээгээгүй байна');
-    }
+// Текст: хоосон эсвэл зөвхөн зай бол 400. Зайг нь цэвэрлэж хадгална.
+function checkText(body, key, nullable = false) {
+  const value = body[key];
+  if (value === undefined || (value === null && nullable)) return;
+  if (typeof value !== "string" || value.trim() === "") {
+    throw new HttpError(400, `${key} нь хоосон биш текст байх ёстой`, key);
+  }
+  body[key] = value.trim();
+}
 
-    const data = {};
-    for (const [key, rule] of Object.entries(rules)) {
-      const value = body[key];
-      if (value === undefined) {
-        if (!partial && rule.required) {
-          throw new HttpError(400, `${key} заавал шаардлагатай`, key);
-        }
-        continue;
-      }
-      data[key] = checkField(key, value, rule);
-    }
+// Бүхэл тоо: "5" (текст) эсвэл 1.5 бол 400
+function checkInt(body, key, min, max, nullable = false) {
+  const value = body[key];
+  if (value === undefined || (value === null && nullable)) return;
+  if (!Number.isInteger(value) || value < min || value > max) {
+    throw new HttpError(400, `${key} нь ${min}-${max} хооронд бүхэл тоо байх ёстой`, key);
+  }
+}
 
-    // Шалгасан, цэвэрлэсэн утгуудыг controller ашиглана
-    req.body = data;
-    next();
-  };
+function checkBool(body, key) {
+  const value = body[key];
+  if (value === undefined) return;
+  if (typeof value !== "boolean") {
+    throw new HttpError(400, `${key} нь true эсвэл false байх ёстой`, key);
+  }
+}
+
+// A — Venue
+export function validateVenue(req, res, next) {
+  const body = checkBody(req, ["name"], ["name"]);
+  checkText(body, "name");
+  next();
+}
+
+// D — Organizer
+export function validateOrganizer(req, res, next) {
+  const body = checkBody(req, ["name", "foundedYear"], ["name"]);
+  checkText(body, "name");
+  checkInt(body, "foundedYear", 1900, thisYear(), true);
+  next();
+}
+
+// B — Event. organizerId заавал илгээнэ, гэхдээ null байж болно.
+export function validateEvent(req, res, next) {
+  const allowed = [
+    "title",
+    "year",
+    "durationMin",
+    "description",
+    "isOpen",
+    "venueId",
+    "organizerId",
+  ];
+  const required = ["title", "year", "durationMin", "venueId", "organizerId"];
+  const body = checkBody(req, allowed, required);
+
+  checkText(body, "title");
+  checkInt(body, "year", 1900, thisYear() + 1);
+  checkInt(body, "durationMin", 1, 1440);
+  checkText(body, "description", true);
+  checkBool(body, "isOpen");
+  checkInt(body, "venueId", 1, MAX_ID);
+  checkInt(body, "organizerId", 1, MAX_ID, true);
+  next();
+}
+
+// C — Ticket үүсгэх. eventId-г URL-аас авна.
+export function validateTicketCreate(req, res, next) {
+  const body = checkBody(req, ["quantity", "buyerName", "note"], ["quantity", "buyerName"]);
+  checkInt(body, "quantity", 1, 5);
+  checkText(body, "buyerName");
+  checkText(body, "note", true);
+  next();
+}
+
+// C — Ticket засах. buyerName, eventId засагдахгүй.
+export function validateTicketUpdate(req, res, next) {
+  const body = checkBody(req, ["quantity", "note"], []);
+  checkInt(body, "quantity", 1, 5);
+  checkText(body, "note", true);
+  next();
 }

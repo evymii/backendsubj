@@ -1,46 +1,58 @@
-import { HttpError } from './HttpError.js';
+import { HttpError } from "./HttpError.js";
 
-// Query параметр бүрийг шалгаж, буруу утгад 400 шидэнэ (чимээгүй алгасахгүй).
-// ?page=1&page=2 гэвэл массив ирдэг тул string биш бүх утга → 400.
+// Query параметрүүдийг шалгана. Буруу утга ирвэл 400 (чимээгүй алгасахгүй).
 
-function readString(query, name) {
+// ?page=1&page=2 гэвэл массив ирдэг тул string биш бол 400
+function read(query, name) {
   const value = query[name];
-  if (value === undefined) return undefined;
-  if (typeof value !== 'string') {
-    throw new HttpError(400, `${name} параметр нэг л удаа ирэх ёстой`, name);
+  if (value === undefined || value === "") return undefined;
+  if (typeof value !== "string") {
+    throw new HttpError(400, `${name} нэг л удаа ирэх ёстой`, name);
   }
   return value;
 }
 
-export function parseIntParam(query, name, { min = 1, max = 2147483647, def } = {}) {
-  const raw = readString(query, name);
-  if (raw === undefined || raw === '') return def;
-  const n = Number(raw);
-  if (!/^-?\d+$/.test(raw) || n < min || n > max) {
+export function queryInt(query, name, min, max) {
+  const value = read(query, name);
+  if (value === undefined) return undefined;
+
+  const number = Number(value);
+  if (!Number.isInteger(number) || number < min || number > max) {
     throw new HttpError(400, `${name} нь ${min}-${max} хооронд бүхэл тоо байх ёстой`, name);
   }
-  return n;
+  return number;
 }
 
-export function parseBoolParam(query, name) {
-  const raw = readString(query, name);
-  if (raw === undefined || raw === '') return undefined;
-  if (raw === 'true') return true;
-  if (raw === 'false') return false;
+export function queryBool(query, name) {
+  const value = read(query, name);
+  if (value === undefined) return undefined;
+  if (value === "true") return true;
+  if (value === "false") return false;
   throw new HttpError(400, `${name} нь true эсвэл false байх ёстой`, name);
 }
 
-export function parseEnumParam(query, name, values, def) {
-  const raw = readString(query, name);
-  if (raw === undefined || raw === '') return def;
-  if (!values.includes(raw)) {
-    throw new HttpError(400, `${name} нь ${values.join(', ')}-ийн аль нэг байх ёстой`, name);
+export function queryEnum(query, name, values) {
+  const value = read(query, name);
+  if (value === undefined) return undefined;
+  if (!values.includes(value)) {
+    throw new HttpError(400, `${name} нь ${values.join(", ")}-ийн аль нэг байх ёстой`, name);
   }
-  return raw;
+  return value;
 }
 
-export function parseStringParam(query, name) {
-  const raw = readString(query, name);
-  if (raw === undefined || raw.trim() === '') return undefined;
-  return raw.trim();
+export function queryText(query, name) {
+  const value = read(query, name);
+  if (value === undefined) return undefined;
+  return value.trim() || undefined;
+}
+
+// ?page=2&limit=10 → { page, limit, skip }
+export function getPagination(query) {
+  const page = queryInt(query, "page", 1, 100000) ?? 1;
+  const limit = queryInt(query, "limit", 1, 50) ?? 10;
+  return { page, limit, skip: (page - 1) * limit };
+}
+
+export function pageMeta(page, limit, total) {
+  return { page, limit, total, pages: Math.ceil(total / limit) };
 }

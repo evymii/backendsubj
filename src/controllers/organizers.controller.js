@@ -1,38 +1,39 @@
-import { prisma } from '../db.js';
-import { HttpError } from '../utils/HttpError.js';
-import { parsePagination, buildMeta } from '../utils/pagination.js';
-import { listEventsWhere } from './events.controller.js';
+import { prisma } from "../db.js";
+import { HttpError } from "../utils/HttpError.js";
+import { getPagination, pageMeta } from "../utils/query.js";
+import { findEvents } from "./events.controller.js";
 
+// Зохион байгуулагч бүрт арга хэмжээний тоог хамт буцаана
 const withCount = { _count: { select: { events: true } } };
 
 // GET /organizers
-export async function listOrganizers(req, res) {
-  const { page, limit, skip, take } = parsePagination(req.query);
-  const [data, total] = await prisma.$transaction([
-    prisma.organizer.findMany({ skip, take, orderBy: { id: 'asc' }, include: withCount }),
+export async function list(req, res) {
+  const { page, limit, skip } = getPagination(req.query);
+  const [organizers, total] = await prisma.$transaction([
+    prisma.organizer.findMany({ skip, take: limit, orderBy: { id: "asc" }, include: withCount }),
     prisma.organizer.count(),
   ]);
-  res.json({ data, meta: buildMeta(page, limit, total) });
+  res.json({ data: organizers, meta: pageMeta(page, limit, total) });
 }
 
 // GET /organizers/:id
-export async function getOrganizer(req, res) {
+export async function getOne(req, res) {
   const organizer = await prisma.organizer.findUnique({
     where: { id: req.id },
     include: withCount,
   });
-  if (!organizer) throw new HttpError(404, 'Зохион байгуулагч олдсонгүй');
+  if (!organizer) throw new HttpError(404, "Зохион байгуулагч олдсонгүй");
   res.json(organizer);
 }
 
 // POST /organizers
-export async function createOrganizer(req, res) {
+export async function create(req, res) {
   const organizer = await prisma.organizer.create({ data: req.body, include: withCount });
   res.status(201).json(organizer);
 }
 
-// PATCH /organizers/:id
-export async function updateOrganizer(req, res) {
+// PATCH /organizers/:id — байхгүй бол P2025 → 404
+export async function update(req, res) {
   const organizer = await prisma.organizer.update({
     where: { id: req.id },
     data: req.body,
@@ -42,14 +43,14 @@ export async function updateOrganizer(req, res) {
 }
 
 // DELETE /organizers/:id — SetNull: арга хэмжээнүүд нь organizerId = null болж үлдэнэ
-export async function deleteOrganizer(req, res) {
+export async function remove(req, res) {
   await prisma.organizer.delete({ where: { id: req.id } });
   res.status(204).end();
 }
 
 // GET /organizers/:id/events
-export async function listOrganizerEvents(req, res) {
+export async function listEvents(req, res) {
   const organizer = await prisma.organizer.findUnique({ where: { id: req.id } });
-  if (!organizer) throw new HttpError(404, 'Зохион байгуулагч олдсонгүй');
-  res.json(await listEventsWhere({ organizerId: req.id }, req.query));
+  if (!organizer) throw new HttpError(404, "Зохион байгуулагч олдсонгүй");
+  res.json(await findEvents({ organizerId: req.id }, req.query));
 }

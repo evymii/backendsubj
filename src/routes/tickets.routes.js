@@ -1,12 +1,11 @@
-import { Router } from 'express';
-import { validate } from '../middleware/validate.js';
-import { validateId } from '../middleware/validateId.js';
-import { ticketUpdateRules } from '../utils/rules.js';
-import * as c from '../controllers/tickets.controller.js';
+import { Router } from "express";
+import { validateId } from "../middleware/validateId.js";
+import { validateTicketUpdate } from "../middleware/validate.js";
+import * as c from "../controllers/tickets.controller.js";
 
 const router = Router();
 
-router.patch('/:id', validateId, validate(ticketUpdateRules, { partial: true }), c.updateTicket);
-router.delete('/:id', validateId, c.deleteTicket);
+router.patch("/:id", validateId, validateTicketUpdate, c.update);
+router.delete("/:id", validateId, c.remove);
 
 export default router;
