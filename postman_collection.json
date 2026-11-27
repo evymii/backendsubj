@@ -161,7 +161,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Postman Арена {{$timestamp}}\",\n  \"address\": \"Баянзүрх дүүрэг\"\n}",
+              "raw": "{\n  \"name\": \"Postman Арена {{$timestamp}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -196,7 +196,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"address\": \"Сүхбаатар дүүрэг\"\n}",
+              "raw": "{\n  \"name\": \"Postman Арена (засвар) {{$timestamp}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -624,7 +624,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/events?q=хурд&isOpen=true&hasOrganizer=true&minYear=2024&maxYear=2026&sort=startsAt&order=asc&page=1&limit=5",
+              "raw": "{{baseUrl}}/events?q=хурд&isOpen=true&hasOrganizer=true&minYear=2024&maxYear=2026&sort=title&order=asc&page=1&limit=5",
               "host": ["{{baseUrl}}"],
               "path": ["events"],
               "query": [
@@ -650,7 +650,7 @@
                 },
                 {
                   "key": "sort",
-                  "value": "startsAt"
+                  "value": "title"
                 },
                 {
                   "key": "order",
@@ -669,13 +669,16 @@
           }
         },
         {
-          "name": "GET /events?date=2026-12-05",
+          "name": "GET /events?hasOrganizer=false",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": ["pm.test('Статус 200', () => pm.response.to.have.status(200));"]
+                "exec": [
+                  "pm.test('Статус 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Зохион байгуулагчгүй 3', () => pm.expect(pm.response.json().meta.total).to.eql(3));"
+                ]
               }
             }
           ],
@@ -683,13 +686,13 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/events?date=2026-12-05",
+              "raw": "{{baseUrl}}/events?hasOrganizer=false",
               "host": ["{{baseUrl}}"],
               "path": ["events"],
               "query": [
                 {
-                  "key": "date",
-                  "value": "2026-12-05"
+                  "key": "hasOrganizer",
+                  "value": "false"
                 }
               ]
             }
@@ -751,7 +754,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Postman тест тоглолт\",\n  \"year\": 2026,\n  \"durationMin\": 120,\n  \"description\": \"Postman-аар үүсгэсэн\",\n  \"startsAt\": \"2026-12-30T19:00:00+08:00\",\n  \"discountPercent\": 20,\n  \"vipPrice\": 200000,\n  \"vipCapacity\": 10,\n  \"regularPrice\": 129000,\n  \"regularCapacity\": 100,\n  \"standingPrice\": 89000,\n  \"standingCapacity\": 200,\n  \"venueId\": {{venueId}},\n  \"organizerId\": {{organizerId}}\n}",
+              "raw": "{\n  \"title\": \"Postman тест тоглолт\",\n  \"year\": 2026,\n  \"durationMin\": 120,\n  \"description\": \"Postman-аар үүсгэсэн\",\n  \"isOpen\": true,\n  \"venueId\": {{venueId}},\n  \"organizerId\": {{organizerId}}\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -810,7 +813,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"isFeatured\": true,\n  \"discountPercent\": 10\n}",
+              "raw": "{\n  \"durationMin\": 150,\n  \"isOpen\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -896,7 +899,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Postman тест тоглолт\",\n  \"year\": 2026,\n  \"durationMin\": 120,\n  \"description\": \"Postman-аар үүсгэсэн\",\n  \"startsAt\": \"2026-12-30T19:00:00+08:00\",\n  \"discountPercent\": 20,\n  \"vipPrice\": 200000,\n  \"vipCapacity\": 10,\n  \"regularPrice\": 129000,\n  \"regularCapacity\": 100,\n  \"standingPrice\": 89000,\n  \"standingCapacity\": 200,\n  \"venueId\": 9999,\n  \"organizerId\": {{organizerId}}\n}",
+              "raw": "{\n  \"title\": \"Postman тест тоглолт\",\n  \"year\": 2026,\n  \"durationMin\": 120,\n  \"description\": \"Postman-аар үүсгэсэн\",\n  \"isOpen\": true,\n  \"venueId\": 9999,\n  \"organizerId\": {{organizerId}}\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -935,6 +938,82 @@
             "body": {
               "mode": "raw",
               "raw": "{ \"title\": \"x\", }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "ERR POST /events vipPrice (байхгүй талбар) → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Алдааны message байна', () => pm.expect(pm.response.json().message).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/events",
+              "host": ["{{baseUrl}}"],
+              "path": ["events"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman тест тоглолт\",\n  \"year\": 2026,\n  \"durationMin\": 120,\n  \"description\": \"Postman-аар үүсгэсэн\",\n  \"isOpen\": true,\n  \"vipPrice\": 100000,\n  \"venueId\": {{venueId}},\n  \"organizerId\": {{organizerId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "ERR POST /events title дутуу → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Алдааны message байна', () => pm.expect(pm.response.json().message).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/events",
+              "host": ["{{baseUrl}}"],
+              "path": ["events"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"year\": 2026,\n  \"durationMin\": 90,\n  \"venueId\": 1,\n  \"organizerId\": null\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1187,8 +1266,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Статус 201', () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set('ticketId', pm.response.json().id);",
-                  "pm.test('unitPrice-ийг сервер тооцсон (200000 × 90%)', () => pm.expect(pm.response.json().unitPrice).to.eql(180000));"
+                  "pm.collectionVariables.set('ticketId', pm.response.json().id);"
                 ]
               }
             }
@@ -1208,7 +1286,42 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"quantity\": 2,\n  \"tier\": \"VIP\",\n  \"buyerName\": \"Postman Худалдан авагч\",\n  \"buyerEmail\": \"postman@mail.mn\",\n  \"buyerPhone\": \"99001122\"\n}",
+              "raw": "{\n  \"quantity\": 2,\n  \"buyerName\": \"Postman Худалдан авагч\",\n  \"note\": \"Урд эгнээ\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /events/{{eventId}}/tickets (2 дахь)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Статус 201', () => pm.response.to.have.status(201));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/events/{{eventId}}/tickets",
+              "host": ["{{baseUrl}}"],
+              "path": ["events", "{{eventId}}", "tickets"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 4,\n  \"buyerName\": \"Postman Хоёр\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1224,7 +1337,10 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": ["pm.test('Статус 200', () => pm.response.to.have.status(200));"]
+                "exec": [
+                  "pm.test('Статус 200', () => pm.response.to.have.status(200));",
+                  "pm.test('2 тасалбар', () => pm.expect(pm.response.json().meta.total).to.eql(2));"
+                ]
               }
             }
           ],
@@ -1249,13 +1365,16 @@
           }
         },
         {
-          "name": "GET /tickets?buyerEmail=demo",
+          "name": "GET /events/{{eventId}} → stats (бонус)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": ["pm.test('Статус 200', () => pm.response.to.have.status(200));"]
+                "exec": [
+                  "pm.test('Статус 200', () => pm.response.to.have.status(200));",
+                  "pm.test('avgQuantity = 3', () => pm.expect(pm.response.json().stats.avgQuantity).to.eql(3));"
+                ]
               }
             }
           ],
@@ -1263,47 +1382,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/tickets?buyerEmail=demo@ticketbooking.mn",
+              "raw": "{{baseUrl}}/events/{{eventId}}",
               "host": ["{{baseUrl}}"],
-              "path": ["tickets"],
-              "query": [
-                {
-                  "key": "buyerEmail",
-                  "value": "demo@ticketbooking.mn"
-                }
-              ]
+              "path": ["events", "{{eventId}}"]
             }
           }
         },
         {
-          "name": "GET /tickets?status=REFUND_REQUESTED",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": ["pm.test('Статус 200', () => pm.response.to.have.status(200));"]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/tickets?status=REFUND_REQUESTED",
-              "host": ["{{baseUrl}}"],
-              "path": ["tickets"],
-              "query": [
-                {
-                  "key": "status",
-                  "value": "REFUND_REQUESTED"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "PATCH /tickets/{{ticketId}} quantity",
+          "name": "PATCH /tickets/{{ticketId}}",
           "event": [
             {
               "listen": "test",
@@ -1338,42 +1424,7 @@
           }
         },
         {
-          "name": "PATCH /tickets/{{ticketId}} буцаалтын хүсэлт",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": ["pm.test('Статус 200', () => pm.response.to.have.status(200));"]
-              }
-            }
-          ],
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/tickets/{{ticketId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["tickets", "{{ticketId}}"]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"status\": \"REFUND_REQUESTED\",\n  \"refundBank\": \"Хаан банк\",\n  \"refundAccount\": \"5012345678\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "ERR POST ижил худалдан авагч → 409",
+          "name": "ERR POST ижил хүн дахин авах → 409",
           "event": [
             {
               "listen": "test",
@@ -1381,7 +1432,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Статус 409', () => pm.response.to.have.status(409));",
-                  "pm.test('Алдааны message байна', () => pm.expect(pm.response.json().message).to.be.a('string'));"
+                  "pm.test('Алдааны message байна', () => pm.expect(pm.response.json().message).to.be.a('string'));",
+                  "pm.test('field = buyerName', () => pm.expect(pm.response.json().field).to.eql('buyerName'));"
                 ]
               }
             }
@@ -1401,156 +1453,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"quantity\": 1,\n  \"tier\": \"REGULAR\",\n  \"buyerName\": \"Postman Худалдан авагч\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "POST өөр худалдан авагч 5 VIP",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": ["pm.test('Статус 201', () => pm.response.to.have.status(201));"]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/events/{{eventId}}/tickets",
-              "host": ["{{baseUrl}}"],
-              "path": ["events", "{{eventId}}", "tickets"]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"quantity\": 5,\n  \"tier\": \"VIP\",\n  \"buyerName\": \"Postman Нэг\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "ERR POST үлдэгдэл хүрэлцэхгүй → 409",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Статус 409', () => pm.response.to.have.status(409));",
-                  "pm.test('Алдааны message байна', () => pm.expect(pm.response.json().message).to.be.a('string'));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/events/{{eventId}}/tickets",
-              "host": ["{{baseUrl}}"],
-              "path": ["events", "{{eventId}}", "tickets"]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"quantity\": 5,\n  \"tier\": \"VIP\",\n  \"buyerName\": \"Postman Хоёр\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "ERR POST quantity 7 → 400",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Статус 400', () => pm.response.to.have.status(400));",
-                  "pm.test('Алдааны message байна', () => pm.expect(pm.response.json().message).to.be.a('string'));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/events/{{eventId}}/tickets",
-              "host": ["{{baseUrl}}"],
-              "path": ["events", "{{eventId}}", "tickets"]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"quantity\": 7,\n  \"tier\": \"VIP\",\n  \"buyerName\": \"X\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "ERR POST unitPrice илгээх → 400",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Статус 400', () => pm.response.to.have.status(400));",
-                  "pm.test('Алдааны message байна', () => pm.expect(pm.response.json().message).to.be.a('string'));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/events/{{eventId}}/tickets",
-              "host": ["{{baseUrl}}"],
-              "path": ["events", "{{eventId}}", "tickets"]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"quantity\": 1,\n  \"tier\": \"VIP\",\n  \"buyerName\": \"X\",\n  \"unitPrice\": 1\n}",
+              "raw": "{\n  \"quantity\": 1,\n  \"buyerName\": \"Postman Худалдан авагч\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1588,7 +1491,121 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"quantity\": 1,\n  \"tier\": \"REGULAR\",\n  \"buyerName\": \"Postman Хаалттай\"\n}",
+              "raw": "{\n  \"quantity\": 1,\n  \"buyerName\": \"Postman Хаалттай\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "ERR POST quantity 7 → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Алдааны message байна', () => pm.expect(pm.response.json().message).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/events/{{eventId}}/tickets",
+              "host": ["{{baseUrl}}"],
+              "path": ["events", "{{eventId}}", "tickets"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 7,\n  \"buyerName\": \"X\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "ERR POST buyerName дутуу → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Алдааны message байна', () => pm.expect(pm.response.json().message).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/events/{{eventId}}/tickets",
+              "host": ["{{baseUrl}}"],
+              "path": ["events", "{{eventId}}", "tickets"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "ERR POST eventId илгээх → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Статус 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Алдааны message байна', () => pm.expect(pm.response.json().message).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/events/{{eventId}}/tickets",
+              "host": ["{{baseUrl}}"],
+              "path": ["events", "{{eventId}}", "tickets"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 1,\n  \"buyerName\": \"X\",\n  \"eventId\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1626,7 +1643,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"quantity\": 1,\n  \"tier\": \"VIP\",\n  \"buyerName\": \"X\"\n}",
+              "raw": "{\n  \"quantity\": 1,\n  \"buyerName\": \"X\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1636,7 +1653,7 @@
           }
         },
         {
-          "name": "ERR PATCH буцаалт банкгүй → 400",
+          "name": "ERR PATCH quantity 0 → 400",
           "event": [
             {
               "listen": "test",
@@ -1664,7 +1681,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"status\": \"REFUND_REQUESTED\"\n}",
+              "raw": "{\n  \"quantity\": 0\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1821,15 +1838,15 @@
           }
         },
         {
-          "name": "GET /tickets?eventId={{eventId}} → хоосон",
+          "name": "ERR GET /events/{{eventId}}/tickets → 404 (устсан)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Статус 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Тасалбарууд устсан', () => pm.expect(pm.response.json().meta.total).to.eql(0));"
+                  "pm.test('Статус 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Алдааны message байна', () => pm.expect(pm.response.json().message).to.be.a('string'));"
                 ]
               }
             }
@@ -1838,15 +1855,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/tickets?eventId={{eventId}}",
+              "raw": "{{baseUrl}}/events/{{eventId}}/tickets",
               "host": ["{{baseUrl}}"],
-              "path": ["tickets"],
-              "query": [
-                {
-                  "key": "eventId",
-                  "value": "{{eventId}}"
-                }
-              ]
+              "path": ["events", "{{eventId}}", "tickets"]
             }
           }
         },

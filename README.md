@@ -99,37 +99,36 @@ Postman (эсвэл Thunder Client): `postman_collection.json`-ийг import х�
 
 ## Endpoint-ууд
 
-| #   | Method | Зам                      | Кодууд           |
-| --- | ------ | ------------------------ | ---------------- |
-| 1   | GET    | `/venues`                | 200 400          |
-| 2   | GET    | `/venues/:id`            | 200 400 404      |
-| 3   | POST   | `/venues`                | 201 400 409      |
-| 4   | PATCH  | `/venues/:id`            | 200 400 404 409  |
-| 5   | DELETE | `/venues/:id`            | 204 404 409      |
-| 6   | GET    | `/organizers`            | 200 400          |
-| 7   | GET    | `/organizers/:id`        | 200 400 404      |
-| 8   | POST   | `/organizers`            | 201 400          |
-| 9   | PATCH  | `/organizers/:id`        | 200 400 404      |
-| 10  | DELETE | `/organizers/:id`        | 204 404          |
-| 11  | GET    | `/events`                | 200 400          |
-| 12  | GET    | `/events/:id`            | 200 400 404      |
-| 13  | POST   | `/events`                | 201 400          |
-| 14  | PATCH  | `/events/:id`            | 200 400 404      |
-| 15  | DELETE | `/events/:id`            | 204 404          |
-| 16  | GET    | `/venues/:id/events`     | 200 400 404      |
-| 17  | GET    | `/organizers/:id/events` | 200 400 404      |
-| 18  | GET    | `/events/:id/tickets`    | 200 400 404      |
-| 19  | POST   | `/events/:id/tickets`    | 201 400 404 409  |
-| 20  | PATCH  | `/tickets/:id`           | 200 400 404      |
-| 21  | DELETE | `/tickets/:id`           | 204 404          |
-| +1  | GET    | `/tickets`               | 200 400 (нэмэлт) |
+| #   | Method | Зам                      | Кодууд          |
+| --- | ------ | ------------------------ | --------------- |
+| 1   | GET    | `/venues`                | 200 400         |
+| 2   | GET    | `/venues/:id`            | 200 400 404     |
+| 3   | POST   | `/venues`                | 201 400 409     |
+| 4   | PATCH  | `/venues/:id`            | 200 400 404 409 |
+| 5   | DELETE | `/venues/:id`            | 204 404 409     |
+| 6   | GET    | `/organizers`            | 200 400         |
+| 7   | GET    | `/organizers/:id`        | 200 400 404     |
+| 8   | POST   | `/organizers`            | 201 400         |
+| 9   | PATCH  | `/organizers/:id`        | 200 400 404     |
+| 10  | DELETE | `/organizers/:id`        | 204 404         |
+| 11  | GET    | `/events`                | 200 400         |
+| 12  | GET    | `/events/:id`            | 200 400 404     |
+| 13  | POST   | `/events`                | 201 400         |
+| 14  | PATCH  | `/events/:id`            | 200 400 404     |
+| 15  | DELETE | `/events/:id`            | 204 404         |
+| 16  | GET    | `/venues/:id/events`     | 200 400 404     |
+| 17  | GET    | `/organizers/:id/events` | 200 400 404     |
+| 18  | GET    | `/events/:id/tickets`    | 200 400 404     |
+| 19  | POST   | `/events/:id/tickets`    | 201 400 404 409 |
+| 20  | PATCH  | `/tickets/:id`           | 200 400 404     |
+| 21  | DELETE | `/tickets/:id`           | 204 404         |
 
 `GET /health` → `{ "status": "ok" }`.
 
 ### `GET /events` шүүлтүүр
 
-`q`, `venueId`, `organizerId`, `hasOrganizer`, `minYear`, `maxYear`, `isOpen`, `isFeatured`, `date` (YYYY-MM-DD),
-`minQuantity` (бонус), `sort` (`title, year, durationMin, createdAt, startsAt`), `order` (`asc/desc`), `page`, `limit` (1–50).
+`q`, `venueId`, `organizerId`, `hasOrganizer`, `minYear`, `maxYear`, `isOpen`, `minQuantity` (бонус),
+`sort` (`title, year, durationMin, createdAt`), `order` (`asc/desc`), `page`, `limit` (1–50).
 Бүгдийг хослуулж болно. **Буруу утга ирвэл чимээгүй алгасахгүй, 400 буцаана** (`field` = параметрийн нэр).
 
 Жагсаалтын хариу бүр:
@@ -153,37 +152,38 @@ Postman (эсвэл Thunder Client): `postman_collection.json`-ийг import х�
 Тиймээс `errorHandler.js` хоёуланг нь 409 болгоно. `P2003` нь DELETE дээр 409 (холбоотой бичлэг байна),
 POST/PATCH дээр **400** (илгээсэн `venueId`/`organizerId`-тай бичлэг байхгүй, өөрөөр хэлбэл клиентийн өгөгдөл буруу).
 
+## Модель
+
+| Модель        | Талбарууд                                                                                               |
+| ------------- | ------------------------------------------------------------------------------------------------------- |
+| Venue (A)     | `id`, `name` (@unique), `createdAt`                                                                     |
+| Organizer (D) | `id`, `name`, `foundedYear?`, `createdAt`                                                               |
+| Event (B)     | `id`, `title`, `year`, `durationMin`, `description?`, `isOpen`, `venueId`, `organizerId?`, `createdAt`  |
+| Ticket (C)    | `id`, `quantity` (1–5), `note?`, `buyerName`, `eventId`, `createdAt` · `@@unique([eventId, buyerName])` |
+
+Жишээ загвараас (Movie) хөрвүүлсэн нь: Genre → Venue, Director → Organizer, Movie → Event, Review → Ticket,
+`rating` → `quantity`, `comment` → `note`, `authorName` → `buyerName`, `isShowing` → `isOpen`, `birthYear` → `foundedYear`.
+
 ## Валидаци
 
-- `src/utils/rules.js` — модель бүрийн дүрэм өгөгдөл хэлбэрээр (төрөл, required, nullable, min/max, enum, формат).
+- `src/utils/rules.js` — модель бүрийн дүрэм өгөгдөл хэлбэрээр (төрөл, required, nullable, min/max, maxLength).
 - `src/middleware/validate.js` — `validate(rules)` POST дээр бүх required талбарыг шаардана;
   `validate(rules, { partial: true })` PATCH дээр зөвхөн илгээсэн талбарыг шалгана, хоосон `{}` → 400.
-- Мэдэгдэхгүй талбар (`id`, `createdAt`, `unitPrice` …) → 400. Төрлийг хатуу шалгана: `"5"` нь бүхэл тоо биш, `"   "` нь хоосон текст.
-- Тасалбар үүсгэх (`ticketCreateRules`) болон засах (`ticketUpdateRules`) дүрэм тусдаа: `buyerName`, `tier` засагдахгүй.
-- `unitPrice`-ийг **сервер тооцно** (`src/utils/pricing.js`): `round(үнэ × (100 − хөнгөлөлт%) / 100)`.
-  Клиент үнийг өөрөө явуулбал хуурч болох тул body-оос хэзээ ч авахгүй.
+- Мэдэгдэхгүй талбар (`id`, `createdAt`, `eventId` …) → 400. Төрлийг хатуу шалгана: `"5"` нь бүхэл тоо биш, `"   "` нь хоосон текст.
+- Тасалбар үүсгэх (`ticketCreateRules`) болон засах (`ticketUpdateRules`) дүрэм тусдаа: засахад зөвхөн `quantity`, `note`.
+- Нэг хүн нэг арга хэмжээнд хоёр удаа тасалбар авбал **409**. Үүнийг database-ийн түвшинд
+  `@@unique([eventId, buyerName])`-ээр хориглодог (Prisma `P2002` → `errorHandler.js` → 409).
+- Борлуулалт хаагдсан (`isOpen: false`) арга хэмжээнд тасалбар авбал мөн **409**.
 
-## Нэмэлт талбар, нэмэлт endpoint (frontend дизайны төлөө)
+## Бонус
 
-Frontend нь Figma дизайныг бүрэн хэрэгжүүлдэг тул дараах зүйлс нэмэгдсэн. Бүгд валидацитай.
-
-- **Event:** `isFeatured` (нүүр хуудасны онцлох тоглолт), `startsAt` (огноо, цаг), `imageUrl`, `specialGuests`
-  ("Special Artist"), `discountPercent` (0–90, "20%" тэмдэг), VIP / Regular / Задгай гэсэн 3 төрлийн үнэ, багтаамж.
-- **Ticket:** `tier` (VIP/REGULAR/STANDING), `unitPrice`, `status` (PAID → REFUND_REQUESTED → REFUNDED / REFUND_REJECTED),
-  `refundBank`, `refundAccount` (цуцлах хүсэлтийн цонх), `buyerEmail`, `buyerPhone`.
-- **`GET /events/:id`** нь `stats { sold, revenue, avgQuantity }` буцаана (бонус: `avgQuantity`). Админ хүснэгтийн "Нийт ашиг"-т хэрэглэнэ.
-- **`GET /events`** мөр бүрт `sold { VIP, REGULAR, STANDING, total }` — хуудасны бүх арга хэмжээний тасалбарыг **нэг query**-ээр авч JS-ээр нэгтгэнэ.
-- **`GET /tickets`** (нэмэлт endpoint) — хэрэглэгчийн захиалгын түүх (`?buyerEmail=`) болон админы буцаалтын хүсэлтийн хуудас (`?status=REFUND_REQUESTED`).
-- **Бонус:** `GET /events?minQuantity=4` — `prisma.ticket.groupBy` + `having _avg` ашиглан дундаж тоо ширхэгээр шүүнэ.
+- **`GET /events/:id`** нь `stats { ticketCount, totalQuantity, avgQuantity }` буцаана (`prisma.ticket.aggregate`).
+- **`GET /events?minQuantity=4`** — `prisma.ticket.groupBy` + `having _avg` ашиглан тасалбарын дундаж тоо ширхэгээр шүүнэ.
 
 ## Мэдэгдэж буй хязгаарлалт
 
-- API-д нэвтрэлт (auth) байхгүй. Frontend-ийн нэвтрэлт нь зөвхөн демо.
-- Төлбөр frontend дээр загварчилсан (жинхэнэ төлбөр байхгүй).
-- Нэг захиалга = нэг төрлийн (tier) тасалбар, 1–5 ширхэг. Нэг хүн нэг арга хэмжээнд нэг л захиалга (`@@unique([eventId, buyerName])`).
-- Зураг нь URL (файл upload байхгүй).
-- Үлдэгдэл шалгах ба тасалбар үүсгэх хооронд transaction lock байхгүй тул маш олон зэрэг хүсэлтэд хэтрэх магадлалтай (хичээлийн төсөлд хангалттай).
-- `startsAt`-ийн он, `date` шүүлтүүрийн өдрийг серверийн цагийн бүсээр (Улаанбаатар) тооцно.
+- API-д нэвтрэлт (auth) байхгүй.
+- Тасалбарын үнэ, төлбөр, багтаамж байхгүй (даалгаврын загварт байхгүй тул энгийн байлгав).
 
 ## Кодын бүтэц
 
@@ -202,11 +202,10 @@ src/middleware/notFound.js  404 "Хаяг олдсонгүй"
 src/middleware/errorHandler.js  HttpError, JSON алдаа, Prisma кодуудыг HTTP статус руу хөрвүүлэх цорын ганц газар
 src/utils/HttpError.js      status, message, field-тэй алдааны класс
 src/utils/rules.js          Модель бүрийн валидацийн дүрэм (өгөгдөл)
-src/utils/query.js          Query параметр шалгах (int, bool, enum, string, date) → буруу бол 400
+src/utils/query.js          Query параметр шалгах (int, bool, enum, string) → буруу бол 400
 src/utils/pagination.js     page/limit унших, meta үүсгэх
-src/utils/pricing.js        Tier үнэ, багтаамж, хөнгөлөлт, sold/stats тооцоо
 openapi.yaml                Swagger баримт (/docs)
-postman_collection.json     59 хүсэлт, 30 алдааны тохиолдол
+postman_collection.json     59 хүсэлт, 32 алдааны тохиолдол
 ```
 
 ### Шинэ шүүлтүүр нэмэх жишээ (`?minDuration=60`)

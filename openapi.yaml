@@ -13,7 +13,7 @@ tags:
   - name: Venues
     description: Байршил (A)
   - name: Organizers
-    description: Зохион байгуулагч / Уран бүтээлч (D)
+    description: Зохион байгуулагч (D)
   - name: Events
     description: Арга хэмжээ (B)
   - name: Tickets
@@ -43,7 +43,7 @@ paths:
         content:
           application/json:
             schema: { $ref: '#/components/schemas/VenueInput' }
-            example: { name: 'Мишээл Экспо', address: 'Хан-Уул дүүрэг, Мишээл төв' }
+            example: { name: 'Мишээл Экспо' }
       responses:
         '201':
           description: Үүссэн
@@ -80,7 +80,7 @@ paths:
         content:
           application/json:
             schema: { $ref: '#/components/schemas/VenueUpdate' }
-            example: { address: 'Хан-Уул дүүрэг, 3-р хороо' }
+            example: { name: 'Steppe Arena Hall' }
       responses:
         '200':
           description: Амжилттай
@@ -232,8 +232,6 @@ paths:
         - $ref: '#/components/parameters/MinYear'
         - $ref: '#/components/parameters/MaxYear'
         - $ref: '#/components/parameters/IsOpen'
-        - $ref: '#/components/parameters/IsFeatured'
-        - $ref: '#/components/parameters/Date'
         - $ref: '#/components/parameters/MinQuantity'
         - $ref: '#/components/parameters/EventSort'
         - $ref: '#/components/parameters/Order'
@@ -260,17 +258,6 @@ paths:
               durationMin: 150
               description: 'Шинэ цомгийн нээлтийн тоглолт'
               isOpen: true
-              isFeatured: false
-              startsAt: '2026-12-29T19:00:00+08:00'
-              imageUrl: '/images/events/event-02.jpg'
-              specialGuests: 'Bold, Uka'
-              discountPercent: 20
-              vipPrice: 200000
-              vipCapacity: 50
-              regularPrice: 129000
-              regularCapacity: 200
-              standingPrice: 89000
-              standingCapacity: 300
               venueId: 1
               organizerId: 1
       responses:
@@ -289,8 +276,6 @@ paths:
                   value: { message: 'venueId заавал шаардлагатай', field: 'venueId' }
                 badForeignKey:
                   value: { message: 'venueId буруу байна: ийм бичлэг байхгүй', field: 'venueId' }
-                yearMismatch:
-                  value: { message: 'startsAt-ийн он year-тэй таарахгүй байна', field: 'startsAt' }
 
   /events/{id}:
     parameters:
@@ -314,7 +299,7 @@ paths:
         content:
           application/json:
             schema: { $ref: '#/components/schemas/EventUpdate' }
-            example: { isFeatured: true, discountPercent: 10 }
+            example: { isOpen: false, durationMin: 120 }
       responses:
         '200':
           description: Амжилттай
@@ -353,22 +338,14 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
     post:
       tags: [Tickets]
-      summary: Тасалбар худалдаж авах
-      description: |
-        `unitPrice`-ийг сервер тооцно: `round(tierPrice × (100 − discountPercent) / 100)`.
-        `eventId`, `unitPrice`, `status`, `id`, `createdAt` илгээвэл 400.
+      summary: Тасалбар авах
+      description: '`eventId`, `id`, `createdAt` илгээвэл 400. Ижил buyerName дахин авбал (@@unique) эсвэл борлуулалт хаагдсан (isOpen = false) бол 409.'
       requestBody:
         required: true
         content:
           application/json:
             schema: { $ref: '#/components/schemas/TicketInput' }
-            example:
-              quantity: 2
-              tier: 'VIP'
-              buyerName: 'Б.Сүхбат'
-              buyerEmail: 'sukhbat@mail.mn'
-              buyerPhone: '99001122'
-              note: 'Урд эгнээ'
+            example: { quantity: 2, buyerName: 'Б.Сүхбат', note: 'Урд эгнээ' }
       responses:
         '201':
           description: Үүссэн
@@ -378,63 +355,30 @@ paths:
         '400': { $ref: '#/components/responses/BadBody' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
-          description: Борлуулалт хаагдсан, үлдэгдэл хүрэлцэхгүй, эсвэл ижил худалдан авагч
+          description: Ижил хүн дахин авсан, эсвэл борлуулалт хаагдсан
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
               examples:
-                closed:
-                  value: { message: 'Тасалбарын борлуулалт хаагдсан' }
-                soldOut:
-                  value: { message: 'Үлдэгдэл хүрэлцэхгүй', field: 'quantity' }
                 duplicate:
                   value:
-                    message: 'Энэ худалдан авагч энэ арга хэмжээнд аль хэдийн тасалбар авсан байна'
+                    message: 'Энэ хүн энэ арга хэмжээнд аль хэдийн тасалбар авсан байна'
                     field: 'buyerName'
-
-  /tickets:
-    get:
-      tags: [Tickets]
-      summary: Бүх тасалбар (нэмэлт — захиалгын түүх, буцаалтын хүсэлт)
-      parameters:
-        - name: buyerEmail
-          in: query
-          schema: { type: string, example: 'demo@ticketbooking.mn' }
-        - name: status
-          in: query
-          schema: { type: string, enum: [PAID, REFUND_REQUESTED, REFUNDED, REFUND_REJECTED] }
-        - name: eventId
-          in: query
-          schema: { type: integer, minimum: 1 }
-        - $ref: '#/components/parameters/TicketSort'
-        - $ref: '#/components/parameters/Order'
-        - $ref: '#/components/parameters/Page'
-        - $ref: '#/components/parameters/Limit'
-      responses:
-        '200':
-          description: Амжилттай
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/TicketWithEventList' }
-        '400': { $ref: '#/components/responses/BadQuery' }
+                closed:
+                  value: { message: 'Тасалбарын борлуулалт хаагдсан' }
 
   /tickets/{id}:
     parameters:
       - $ref: '#/components/parameters/Id'
     patch:
       tags: [Tickets]
-      summary: Тасалбар засах
-      description: |
-        Зөвхөн `quantity, note, status, refundBank, refundAccount, buyerEmail, buyerPhone`.
-        `status: REFUND_REQUESTED` бол `refundBank`, `refundAccount` заавал.
-        Тоо ширхэгийг нэмэхэд үлдэгдэл хүрэлцэхгүй бол 400.
+      summary: Тасалбар засах (зөвхөн quantity, note)
       requestBody:
         required: true
         content:
           application/json:
             schema: { $ref: '#/components/schemas/TicketUpdate' }
-            example:
-              { status: 'REFUND_REQUESTED', refundBank: 'Хаан банк', refundAccount: '5012345678' }
+            example: { quantity: 3, note: 'Хойд эгнээ' }
       responses:
         '200':
           description: Амжилттай
@@ -450,14 +394,6 @@ paths:
                 quantity:
                   value:
                     { message: 'quantity нь 1-5 хооронд бүхэл тоо байх ёстой', field: 'quantity' }
-                capacity:
-                  value: { message: 'Үлдэгдэл хүрэлцэхгүй', field: 'quantity' }
-                refund:
-                  value:
-                    {
-                      message: 'Буцаалтын хүсэлтэд refundBank заавал шаардлагатай',
-                      field: 'refundBank',
-                    }
                 notEditable:
                   value: { message: 'buyerName талбарыг илгээх боломжгүй', field: 'buyerName' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -492,8 +428,7 @@ components:
     EventSort:
       name: sort
       in: query
-      schema:
-        { type: string, enum: [title, year, durationMin, createdAt, startsAt], default: createdAt }
+      schema: { type: string, enum: [title, year, durationMin, createdAt], default: createdAt }
     TicketSort:
       name: sort
       in: query
@@ -528,16 +463,6 @@ components:
       in: query
       description: Тасалбар зарагдаж байгаа эсэх
       schema: { type: string, enum: ['true', 'false'] }
-    IsFeatured:
-      name: isFeatured
-      in: query
-      description: Онцлох тоглолт
-      schema: { type: string, enum: ['true', 'false'] }
-    Date:
-      name: date
-      in: query
-      description: YYYY-MM-DD — startsAt тухайн өдөрт багтах
-      schema: { type: string, example: '2026-12-05' }
     MinQuantity:
       name: minQuantity
       in: query
@@ -600,7 +525,6 @@ components:
       properties:
         id: { type: integer, example: 1 }
         name: { type: string, example: 'Steppe Arena' }
-        address: { type: string, nullable: true, example: 'Хан-Уул дүүрэг' }
         createdAt: { type: string, format: date-time }
         _count: { $ref: '#/components/schemas/Count' }
     VenueInput:
@@ -609,14 +533,12 @@ components:
       additionalProperties: false
       properties:
         name: { type: string, maxLength: 100 }
-        address: { type: string, nullable: true, maxLength: 200 }
     VenueUpdate:
       type: object
       minProperties: 1
       additionalProperties: false
       properties:
         name: { type: string, maxLength: 100 }
-        address: { type: string, nullable: true, maxLength: 200 }
     VenueList:
       type: object
       properties:
@@ -652,13 +574,6 @@ components:
         data: { type: array, items: { $ref: '#/components/schemas/Organizer' } }
         meta: { $ref: '#/components/schemas/PaginationMeta' }
 
-    Sold:
-      type: object
-      properties:
-        VIP: { type: integer, example: 12 }
-        REGULAR: { type: integer, example: 40 }
-        STANDING: { type: integer, example: 7 }
-        total: { type: integer, example: 59 }
     EventFields:
       type: object
       properties:
@@ -667,24 +582,6 @@ components:
         durationMin: { type: integer, minimum: 1, maximum: 1440 }
         description: { type: string, nullable: true }
         isOpen: { type: boolean, default: true }
-        isFeatured: { type: boolean, default: false }
-        startsAt:
-          {
-            type: string,
-            format: date-time,
-            nullable: true,
-            description: 'Он нь year-тэй таарах ёстой',
-          }
-        imageUrl:
-          { type: string, nullable: true, description: 'http://, https:// эсвэл / -ээр эхэлнэ' }
-        specialGuests: { type: string, nullable: true, description: 'Таслалаар тусгаарласан' }
-        discountPercent: { type: integer, minimum: 0, maximum: 90, default: 0 }
-        vipPrice: { type: integer, minimum: 0 }
-        vipCapacity: { type: integer, minimum: 0 }
-        regularPrice: { type: integer, minimum: 0 }
-        regularCapacity: { type: integer, minimum: 0 }
-        standingPrice: { type: integer, minimum: 0 }
-        standingCapacity: { type: integer, minimum: 0 }
         venueId: { type: integer, minimum: 1 }
         organizerId: { type: integer, minimum: 1, nullable: true }
     Event:
@@ -697,7 +594,6 @@ components:
             organizer:
               allOf: [{ $ref: '#/components/schemas/Organizer' }]
               nullable: true
-            sold: { $ref: '#/components/schemas/Sold' }
         - $ref: '#/components/schemas/EventFields'
     EventDetail:
       allOf:
@@ -710,26 +606,16 @@ components:
                 tickets: { type: integer, example: 3 }
             stats:
               type: object
+              description: Бонус — тасалбарын статистик
               properties:
-                sold: { $ref: '#/components/schemas/Sold' }
-                revenue: { type: integer, example: 5310000 }
-                avgQuantity: { type: number, example: 2.4 }
+                ticketCount: { type: integer, example: 3 }
+                totalQuantity: { type: integer, example: 9 }
+                avgQuantity: { type: number, example: 3 }
     EventInput:
       allOf:
         - $ref: '#/components/schemas/EventFields'
         - type: object
-          required:
-            - title
-            - year
-            - durationMin
-            - vipPrice
-            - vipCapacity
-            - regularPrice
-            - regularCapacity
-            - standingPrice
-            - standingCapacity
-            - venueId
-            - organizerId
+          required: [title, year, durationMin, venueId, organizerId]
     EventUpdate:
       allOf:
         - $ref: '#/components/schemas/EventFields'
@@ -748,58 +634,25 @@ components:
         quantity: { type: integer, minimum: 1, maximum: 5, example: 2 }
         note: { type: string, nullable: true }
         buyerName: { type: string, example: 'И.Алтангэрэл' }
-        buyerEmail: { type: string, nullable: true, example: 'ialtangerel@mail.mn' }
-        buyerPhone: { type: string, nullable: true, example: '99112233' }
-        tier: { type: string, enum: [VIP, REGULAR, STANDING] }
-        unitPrice: { type: integer, example: 120000, description: 'Сервер тооцсон нэгж үнэ' }
-        status: { type: string, enum: [PAID, REFUND_REQUESTED, REFUNDED, REFUND_REJECTED] }
-        refundBank: { type: string, nullable: true }
-        refundAccount: { type: string, nullable: true }
         eventId: { type: integer, example: 1 }
         createdAt: { type: string, format: date-time }
-    TicketWithEvent:
-      allOf:
-        - $ref: '#/components/schemas/Ticket'
-        - type: object
-          properties:
-            event:
-              type: object
-              properties:
-                id: { type: integer }
-                title: { type: string }
-                startsAt: { type: string, format: date-time, nullable: true }
-                imageUrl: { type: string, nullable: true }
-                venue: { $ref: '#/components/schemas/Venue' }
     TicketInput:
       type: object
-      required: [quantity, tier, buyerName]
+      required: [quantity, buyerName]
       additionalProperties: false
       properties:
         quantity: { type: integer, minimum: 1, maximum: 5 }
-        tier: { type: string, enum: [VIP, REGULAR, STANDING] }
         buyerName: { type: string, maxLength: 100 }
-        buyerEmail: { type: string, format: email, nullable: true }
-        buyerPhone: { type: string, nullable: true }
-        note: { type: string, nullable: true }
+        note: { type: string, nullable: true, maxLength: 500 }
     TicketUpdate:
       type: object
       minProperties: 1
       additionalProperties: false
       properties:
         quantity: { type: integer, minimum: 1, maximum: 5 }
-        note: { type: string, nullable: true }
-        status: { type: string, enum: [PAID, REFUND_REQUESTED, REFUNDED, REFUND_REJECTED] }
-        refundBank: { type: string, nullable: true }
-        refundAccount: { type: string, nullable: true }
-        buyerEmail: { type: string, format: email, nullable: true }
-        buyerPhone: { type: string, nullable: true }
+        note: { type: string, nullable: true, maxLength: 500 }
     TicketList:
       type: object
       properties:
         data: { type: array, items: { $ref: '#/components/schemas/Ticket' } }
-        meta: { $ref: '#/components/schemas/PaginationMeta' }
-    TicketWithEventList:
-      type: object
-      properties:
-        data: { type: array, items: { $ref: '#/components/schemas/TicketWithEvent' } }
         meta: { $ref: '#/components/schemas/PaginationMeta' }
