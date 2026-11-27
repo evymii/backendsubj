@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// A — Байршил (тоглолт болох газар)
+model Venue {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  address   String?
+  createdAt DateTime @default(now())
+  events    Event[]
+}
+
+// D — Зохион байгуулагч / Уран бүтээлч
+model Organizer {
+  id          Int      @id @default(autoincrement())
+  name        String
+  foundedYear Int?
+  createdAt   DateTime @default(now())
+  events      Event[]
+}
+
+// B — Арга хэмжээ (тоглолт)
+model Event {
+  id               Int        @id @default(autoincrement())
+  title            String
+  year             Int
+  durationMin      Int
+  description      String?
+  isOpen           Boolean    @default(true)
+  isFeatured       Boolean    @default(false)
+  startsAt         DateTime?
+  imageUrl         String?
+  specialGuests    String?
+  discountPercent  Int        @default(0)
+  vipPrice         Int
+  vipCapacity      Int
+  regularPrice     Int
+  regularCapacity  Int
+  standingPrice    Int
+  standingCapacity Int
+  venueId          Int
+  organizerId      Int?
+  createdAt        DateTime   @default(now())
+  venue            Venue      @relation(fields: [venueId], references: [id], onDelete: Restrict)
+  organizer        Organizer? @relation(fields: [organizerId], references: [id], onDelete: SetNull)
+  tickets          Ticket[]
+}
+
+// C — Тасалбар (нэг худалдан авагчийн нэг захиалга)
+model Ticket {
+  id            Int      @id @default(autoincrement())
+  quantity      Int
+  note          String?
+  buyerName     String
+  buyerEmail    String?
+  buyerPhone    String?
+  tier          String
+  unitPrice     Int
+  status        String   @default("PAID")
+  refundBank    String?
+  refundAccount String?
+  eventId       Int
+  createdAt     DateTime @default(now())
+  event         Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, buyerName])
+}
