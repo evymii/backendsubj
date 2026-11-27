@@ -1,12 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ChevronsUpDown, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import type { Organizer, Venue } from "@/lib/types";
-import { toDateParam } from "@/lib/format";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   Select,
   SelectContent,
@@ -22,12 +18,11 @@ import { cn } from "@/lib/utils";
 
 const ALL = "all";
 const SORTS = [
-  { value: "startsAt:asc", label: "Ойрын огноо" },
-  { value: "startsAt:desc", label: "Хожуу огноо" },
+  { value: "createdAt:desc", label: "Шинээр нэмэгдсэн" },
   { value: "title:asc", label: "Нэр (А-Я)" },
   { value: "year:desc", label: "Он (шинэ)" },
+  { value: "year:asc", label: "Он (хуучин)" },
   { value: "durationMin:desc", label: "Үргэлжлэх хугацаа" },
-  { value: "createdAt:desc", label: "Шинээр нэмэгдсэн" },
 ];
 
 /** Selected-state style shared by the filter controls (matches design Select 297:6505). */
@@ -35,15 +30,14 @@ const control =
   "h-9 rounded-md border border-input bg-[#1f1f1f] px-3 text-sm shadow-xs data-[placeholder]:text-foreground";
 
 /**
- * List filters (design 297:6499: search + "Өдөр сонгох"), plus the added
- * venue / organizer / year / "Зарагдаж буй" / sort controls in the same style.
- * Every change is written to the URL so refresh and pagination keep it.
+ * List filters (design 297:6499): search, venue, organizer, year range,
+ * "Зарагдаж буй" and sort. Every change is written to the URL so refresh
+ * and pagination keep it.
  */
 export function EventFilters({ venues, organizers }: { venues: Venue[]; organizers: Organizer[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const [dateOpen, setDateOpen] = useState(false);
 
   function update(patch: Record<string, string | null>) {
     const next = new URLSearchParams(params.toString());
@@ -56,23 +50,14 @@ export function EventFilters({ venues, organizers }: { venues: Venue[]; organize
     router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   }
 
-  const date = params.get("date");
-  const selectedDate = date ? new Date(`${date}T00:00:00`) : undefined;
-  const sortValue = `${params.get("sort") ?? "startsAt"}:${params.get("order") ?? "asc"}`;
-  const hasFilters = [
-    "q",
-    "date",
-    "venueId",
-    "organizerId",
-    "minYear",
-    "maxYear",
-    "isOpen",
-    "sort",
-  ].some((k) => params.has(k));
+  const sortValue = `${params.get("sort") ?? "createdAt"}:${params.get("order") ?? "desc"}`;
+  const hasFilters = ["q", "venueId", "organizerId", "minYear", "maxYear", "isOpen", "sort"].some(
+    (k) => params.has(k),
+  );
 
   return (
     <div className="flex w-full flex-col gap-3">
-      <div className="flex w-full flex-col gap-2 sm:max-w-[534px] sm:flex-row">
+      <div className="flex w-full sm:max-w-[534px]">
         <form
           className="border-input bg-background focus-within:ring-ring/50 flex h-9 flex-1 items-center rounded-md border px-3 focus-within:ring-2"
           onSubmit={(e) => {
@@ -92,39 +77,6 @@ export function EventFilters({ venues, organizers }: { venues: Venue[]; organize
             <Search className="size-4" />
           </button>
         </form>
-
-        <Popover open={dateOpen} onOpenChange={setDateOpen}>
-          <PopoverTrigger asChild>
-            <button
-              type="button"
-              className={cn(control, "flex flex-1 items-center gap-2.5 text-left")}
-            >
-              <span className="flex-1">{date ? date.replaceAll("-", ".") : "Өдөр сонгох"}</span>
-              {date ? (
-                <X
-                  className="text-muted-foreground hover:text-foreground size-4"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    update({ date: null });
-                  }}
-                />
-              ) : (
-                <ChevronsUpDown className="size-4 opacity-60" />
-              )}
-            </button>
-          </PopoverTrigger>
-          <PopoverContent className="w-auto p-0" align="start">
-            <Calendar
-              mode="single"
-              selected={selectedDate}
-              defaultMonth={selectedDate}
-              onSelect={(d) => {
-                update({ date: d ? toDateParam(d) : null });
-                setDateOpen(false);
-              }}
-            />
-          </PopoverContent>
-        </Popover>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">

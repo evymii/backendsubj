@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
-import { SessionProvider } from "@/lib/session";
-import { BookingProvider } from "@/lib/booking";
 import "./globals.css";
 
 // The design uses "GIP" (commercial). Manrope is the closest free geometric
@@ -22,9 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="mn" className={`${sans.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
-        <SessionProvider>
-          <BookingProvider>{children}</BookingProvider>
-        </SessionProvider>
+        {children}
         <Toaster richColors position="top-center" />
       </body>
     </html>
