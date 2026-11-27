@@ -94,6 +94,10 @@ export function LoginForm() {
         >
           Демо бүртгэл: <span className="text-foreground">{DEMO_EMAIL}</span> (дурын нууц үг)
         </button>
+        {/* Admin accounts don't work here — they have a separate login page. */}
+        <Link href="/admin/login" className="hover:text-foreground text-xs underline">
+          Админ нэвтрэх
+        </Link>
       </div>
     </AuthCard>
   );
