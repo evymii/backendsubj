@@ -38,7 +38,7 @@ export async function updateVenue(req, res) {
   res.json(venue);
 }
 
-// DELETE /venues/:id — арга хэмжээтэй бол Restrict → P2003 → 409
+// DELETE /venues/:id — арга хэмжээтэй бол Restrict → PostgreSQL 23001 → errorHandler 409
 export async function deleteVenue(req, res) {
   await prisma.venue.delete({ where: { id: req.id } });
   res.status(204).end();
