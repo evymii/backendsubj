@@ -55,7 +55,7 @@ export async function list(req, res) {
   const minYear = queryInt(query, "minYear", 1900, 2100);
   const maxYear = queryInt(query, "maxYear", 1900, 2100);
   if (minYear !== undefined && maxYear !== undefined && minYear > maxYear) {
-    throw new HttpError(400, "minYear нь maxYear-ээс их байж болохгүй", "minYear");
+    throw new HttpError(400, "minYear cannot be greater than maxYear", "minYear");
   }
   if (minYear !== undefined) where.year = { ...where.year, gte: minYear };
   if (maxYear !== undefined) where.year = { ...where.year, lte: maxYear };
@@ -80,7 +80,7 @@ export async function getOne(req, res) {
     where: { id: req.id },
     include: { ...withRelations, _count: { select: { tickets: true } } },
   });
-  if (!event) throw new HttpError(404, "Арга хэмжээ олдсонгүй");
+  if (!event) throw new HttpError(404, "Event not found");
 
   const result = await prisma.ticket.aggregate({
     where: { eventId: event.id },

@@ -19,7 +19,7 @@ export async function getOne(req, res) {
     where: { id: req.id },
     include: withCount,
   });
-  if (!organizer) throw new HttpError(404, "Зохион байгуулагч олдсонгүй");
+  if (!organizer) throw new HttpError(404, "Organizer not found");
   res.json(organizer);
 }
 
@@ -44,6 +44,6 @@ export async function remove(req, res) {
 
 export async function listEvents(req, res) {
   const organizer = await prisma.organizer.findUnique({ where: { id: req.id } });
-  if (!organizer) throw new HttpError(404, "Зохион байгуулагч олдсонгүй");
+  if (!organizer) throw new HttpError(404, "Organizer not found");
   res.json(await findEvents({ organizerId: req.id }, req.query));
 }

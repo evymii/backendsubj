@@ -16,7 +16,7 @@ export async function list(req, res) {
 
 export async function getOne(req, res) {
   const venue = await prisma.venue.findUnique({ where: { id: req.id }, include: withCount });
-  if (!venue) throw new HttpError(404, "Байршил олдсонгүй");
+  if (!venue) throw new HttpError(404, "Venue not found");
   res.json(venue);
 }
 
@@ -41,6 +41,6 @@ export async function remove(req, res) {
 
 export async function listEvents(req, res) {
   const venue = await prisma.venue.findUnique({ where: { id: req.id } });
-  if (!venue) throw new HttpError(404, "Байршил олдсонгүй");
+  if (!venue) throw new HttpError(404, "Venue not found");
   res.json(await findEvents({ venueId: req.id }, req.query));
 }

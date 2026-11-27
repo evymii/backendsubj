@@ -4,7 +4,7 @@ function read(query, name) {
   const value = query[name];
   if (value === undefined || value === "") return undefined;
   if (typeof value !== "string") {
-    throw new HttpError(400, `${name} нэг л удаа ирэх ёстой`, name);
+    throw new HttpError(400, `${name} must be sent once`, name);
   }
   return value;
 }
@@ -15,7 +15,7 @@ export function queryInt(query, name, min, max) {
 
   const number = Number(value);
   if (!Number.isInteger(number) || number < min || number > max) {
-    throw new HttpError(400, `${name} нь ${min}-${max} хооронд бүхэл тоо байх ёстой`, name);
+    throw new HttpError(400, `${name} must be an integer ${min}-${max}`, name);
   }
   return number;
 }
@@ -25,14 +25,14 @@ export function queryBool(query, name) {
   if (value === undefined) return undefined;
   if (value === "true") return true;
   if (value === "false") return false;
-  throw new HttpError(400, `${name} нь true эсвэл false байх ёстой`, name);
+  throw new HttpError(400, `${name} must be true or false`, name);
 }
 
 export function queryEnum(query, name, values) {
   const value = read(query, name);
   if (value === undefined) return undefined;
   if (!values.includes(value)) {
-    throw new HttpError(400, `${name} нь ${values.join(", ")}-ийн аль нэг байх ёстой`, name);
+    throw new HttpError(400, `${name} must be one of: ${values.join(", ")}`, name);
   }
   return value;
 }

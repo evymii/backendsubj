@@ -28,7 +28,7 @@ app.use(errorHandler);
 
 app.listen(PORT, (err) => {
   if (err) {
-    console.error(`Сервер асаж чадсангүй: ${err.message}`);
+    console.error(`Server failed to start: ${err.message}`);
     process.exit(1);
   }
   console.log(`Server: http://localhost:${PORT}`);

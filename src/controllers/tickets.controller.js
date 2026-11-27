@@ -4,7 +4,7 @@ import { queryEnum, getPagination, pageMeta } from "../utils/query.js";
 
 export async function listForEvent(req, res) {
   const event = await prisma.event.findUnique({ where: { id: req.id } });
-  if (!event) throw new HttpError(404, "Арга хэмжээ олдсонгүй");
+  if (!event) throw new HttpError(404, "Event not found");
 
   const { page, limit, skip } = getPagination(req.query);
   const sort = queryEnum(req.query, "sort", ["quantity", "createdAt"]) ?? "createdAt";
@@ -25,8 +25,8 @@ export async function listForEvent(req, res) {
 
 export async function create(req, res) {
   const event = await prisma.event.findUnique({ where: { id: req.id } });
-  if (!event) throw new HttpError(404, "Арга хэмжээ олдсонгүй");
-  if (!event.isOpen) throw new HttpError(409, "Тасалбарын борлуулалт хаагдсан");
+  if (!event) throw new HttpError(404, "Event not found");
+  if (!event.isOpen) throw new HttpError(409, "Ticket sales are closed");
 
   const ticket = await prisma.ticket.create({
     data: { ...req.body, eventId: event.id },

@@ -56,7 +56,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
-              example: { message: "name давхардсан байна", field: "name" }
+              example: { message: "name already exists", field: "name" }
 
   /venues/{id}:
     parameters:
@@ -94,7 +94,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
-              example: { message: "name давхардсан байна", field: "name" }
+              example: { message: "name already exists", field: "name" }
     delete:
       tags: [Venues]
       summary: Байршил устгах (Restrict — арга хэмжээтэй бол 409)
@@ -107,7 +107,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
-              example: { message: "Энэ байршилд арга хэмжээ бүртгэлтэй тул устгах боломжгүй" }
+              example: { message: "Venue has events, cannot delete" }
 
   /venues/{id}/events:
     get:
@@ -273,9 +273,9 @@ paths:
               schema: { $ref: "#/components/schemas/Error" }
               examples:
                 missing:
-                  value: { message: "venueId заавал шаардлагатай", field: "venueId" }
+                  value: { message: "venueId is required", field: "venueId" }
                 badForeignKey:
-                  value: { message: "venueId буруу байна: ийм бичлэг байхгүй", field: "venueId" }
+                  value: { message: "venueId does not exist", field: "venueId" }
 
   /events/{id}:
     parameters:
@@ -362,10 +362,10 @@ paths:
               examples:
                 duplicate:
                   value:
-                    message: "Энэ хүн энэ арга хэмжээнд аль хэдийн тасалбар авсан байна"
+                    message: "This buyer already has a ticket for this event"
                     field: "buyerName"
                 closed:
-                  value: { message: "Тасалбарын борлуулалт хаагдсан" }
+                  value: { message: "Ticket sales are closed" }
 
   /tickets/{id}:
     parameters:
@@ -392,10 +392,9 @@ paths:
               schema: { $ref: "#/components/schemas/Error" }
               examples:
                 quantity:
-                  value:
-                    { message: "quantity нь 1-5 хооронд бүхэл тоо байх ёстой", field: "quantity" }
+                  value: { message: "quantity must be an integer 1-5", field: "quantity" }
                 notEditable:
-                  value: { message: "buyerName талбарыг илгээх боломжгүй", field: "buyerName" }
+                  value: { message: "buyerName is not allowed", field: "buyerName" }
         "404": { $ref: "#/components/responses/NotFound" }
     delete:
       tags: [Tickets]
@@ -475,13 +474,13 @@ components:
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
-          example: { message: "id нь эерэг бүхэл тоо байх ёстой", field: "id" }
+          example: { message: "id must be a positive integer", field: "id" }
     BadQuery:
       description: Query параметр буруу
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
-          example: { message: "limit нь 1-50 хооронд бүхэл тоо байх ёстой", field: "limit" }
+          example: { message: "limit must be an integer 1-50", field: "limit" }
     BadBody:
       description: id эсвэл body буруу
       content:
@@ -489,24 +488,24 @@ components:
           schema: { $ref: "#/components/schemas/Error" }
           examples:
             unknownField:
-              value: { message: "id талбарыг илгээх боломжгүй", field: "id" }
+              value: { message: "id is not allowed", field: "id" }
             emptyString:
-              value: { message: "title нь хоосон биш текст байх ёстой", field: "title" }
+              value: { message: "title must be a non-empty string", field: "title" }
             badJson:
-              value: { message: "JSON буруу байна" }
+              value: { message: "Invalid JSON" }
     NotFound:
       description: Олдсонгүй
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
-          example: { message: "Бичлэг олдсонгүй" }
+          example: { message: "Not found" }
 
   schemas:
     Error:
       type: object
       required: [message]
       properties:
-        message: { type: string, example: "quantity нь 1-5 хооронд бүхэл тоо байх ёстой" }
+        message: { type: string, example: "quantity must be an integer 1-5" }
         field: { type: string, example: "quantity" }
     PaginationMeta:
       type: object

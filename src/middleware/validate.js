@@ -6,7 +6,7 @@ const thisYear = () => new Date().getFullYear();
 export function validateId(req, res, next) {
   const raw = req.params.id;
   if (!/^\d+$/.test(raw) || Number(raw) <= 0 || Number(raw) > MAX_ID) {
-    throw new HttpError(400, "id нь эерэг бүхэл тоо байх ёстой", "id");
+    throw new HttpError(400, "id must be a positive integer", "id");
   }
   req.id = Number(raw);
   next();
@@ -15,23 +15,23 @@ export function validateId(req, res, next) {
 function checkBody(req, allowed, required) {
   const body = req.body;
   if (typeof body !== "object" || body === null || Array.isArray(body)) {
-    throw new HttpError(400, "Body нь JSON объект байх ёстой");
+    throw new HttpError(400, "Body must be a JSON object");
   }
 
   for (const key of Object.keys(body)) {
     if (!allowed.includes(key)) {
-      throw new HttpError(400, `${key} талбарыг илгээх боломжгүй`, key);
+      throw new HttpError(400, `${key} is not allowed`, key);
     }
   }
 
   if (req.method === "PATCH") {
     if (Object.keys(body).length === 0) {
-      throw new HttpError(400, "Өөрчлөх талбар илгээгээгүй байна");
+      throw new HttpError(400, "No fields to update");
     }
   } else {
     for (const key of required) {
       if (body[key] === undefined) {
-        throw new HttpError(400, `${key} заавал шаардлагатай`, key);
+        throw new HttpError(400, `${key} is required`, key);
       }
     }
   }
@@ -42,7 +42,7 @@ function checkText(body, key, nullable = false) {
   const value = body[key];
   if (value === undefined || (value === null && nullable)) return;
   if (typeof value !== "string" || value.trim() === "") {
-    throw new HttpError(400, `${key} нь хоосон биш текст байх ёстой`, key);
+    throw new HttpError(400, `${key} must be a non-empty string`, key);
   }
   body[key] = value.trim();
 }
@@ -51,7 +51,7 @@ function checkInt(body, key, min, max, nullable = false) {
   const value = body[key];
   if (value === undefined || (value === null && nullable)) return;
   if (!Number.isInteger(value) || value < min || value > max) {
-    throw new HttpError(400, `${key} нь ${min}-${max} хооронд бүхэл тоо байх ёстой`, key);
+    throw new HttpError(400, `${key} must be an integer ${min}-${max}`, key);
   }
 }
 
@@ -59,7 +59,7 @@ function checkBool(body, key) {
   const value = body[key];
   if (value === undefined) return;
   if (typeof value !== "boolean") {
-    throw new HttpError(400, `${key} нь true эсвэл false байх ёстой`, key);
+    throw new HttpError(400, `${key} must be true or false`, key);
   }
 }
 

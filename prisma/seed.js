@@ -121,7 +121,7 @@ async function main() {
     prisma.event.count(),
     prisma.ticket.count(),
   ]);
-  console.log(`Seed дууслаа: ${counts.join(" / ")} (venue / organizer / event / ticket)`);
+  console.log(`Seed done: ${counts.join(" / ")} (venue / organizer / event / ticket)`);
 }
 
 main()
