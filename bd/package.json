@@ -1,0 +1,51 @@
+{
+  "name": "ticket-booking-api",
+  "version": "1.0.0",
+  "description": "Ticket Booking — BED411 бие даалт: Арга хэмжээ REST API",
+  "main": "src/app.js",
+  "scripts": {
+    "dev": "nodemon src/app.js",
+    "start": "node src/app.js",
+    "seed": "node prisma/seed.js",
+    "migrate": "prisma migrate dev",
+    "studio": "prisma studio",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "postinstall": "prisma generate"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@neon/config": "^1.14.8",
+    "@neon/env": "^2.1.11",
+    "@prisma/client": "^6.19.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "swagger-ui-express": "^5.0.1",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.15.0",
+    "globals": "^17.14.0",
+    "nodemon": "^3.1.14",
+    "prettier": "^3.10.1",
+    "prisma": "^6.19.3"
+  },
+  "type": "module",
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "nodemonConfig": {
+    "watch": [
+      "src",
+      "openapi.yaml"
+    ],
+    "ext": "js,yaml"
+  }
+}
