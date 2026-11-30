@@ -10,12 +10,15 @@
     "migrate": "prisma migrate dev",
     "studio": "prisma studio",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "postinstall": "prisma generate"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@neon/config": "^1.14.8",
+    "@neon/env": "^2.1.11",
     "@prisma/client": "^6.19.3",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",

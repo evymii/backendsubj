@@ -9,6 +9,7 @@ router.get("/", events.list);
 router.get("/:id", validateId, events.getOne);
 router.post("/", validateEvent, events.create);
 router.patch("/:id", validateId, validateEvent, events.update);
+router.put("/:id", validateId, validateEvent, events.replace);
 router.delete("/:id", validateId, events.remove);
 
 router.get("/:id/tickets", validateId, tickets.listForEvent);

@@ -34,6 +34,17 @@ export async function update(req, res) {
   res.json(venue);
 }
 
+// PUT: replace the whole record.
+// Venue has only one field (name), so the body already is the whole record.
+export async function replace(req, res) {
+  const venue = await prisma.venue.update({
+    where: { id: req.id },
+    data: req.body,
+    include: withCount,
+  });
+  res.json(venue);
+}
+
 export async function remove(req, res) {
   await prisma.venue.delete({ where: { id: req.id } });
   res.status(204).end();

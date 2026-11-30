@@ -39,6 +39,15 @@ export async function update(req, res) {
   res.json(ticket);
 }
 
+// PUT: replace the whole record. A note left out of the body goes back to null.
+export async function replace(req, res) {
+  const ticket = await prisma.ticket.update({
+    where: { id: req.id },
+    data: { note: null, ...req.body },
+  });
+  res.json(ticket);
+}
+
 export async function remove(req, res) {
   await prisma.ticket.delete({ where: { id: req.id } });
   res.status(204).end();

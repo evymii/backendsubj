@@ -110,6 +110,17 @@ export async function update(req, res) {
   res.json(event);
 }
 
+// PUT: replace the whole record.
+// Fields left out of the body go back to their default (description/organizerId → null, isOpen → true).
+export async function replace(req, res) {
+  const event = await prisma.event.update({
+    where: { id: req.id },
+    data: { description: null, isOpen: true, organizerId: null, ...req.body },
+    include: withRelations,
+  });
+  res.json(event);
+}
+
 export async function remove(req, res) {
   await prisma.event.delete({ where: { id: req.id } });
   res.status(204).end();

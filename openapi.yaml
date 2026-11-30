@@ -95,6 +95,23 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
               example: { message: "name already exists", field: "name" }
+    put:
+      tags: [Venues]
+      summary: Байршил бүтнээр солих (name заавал)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VenueInput" }
+            example: { name: "Steppe Arena Hall" }
+      responses:
+        "200":
+          description: Амжилттай
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Venue" }
+        "400": { $ref: "#/components/responses/BadBody" }
+        "404": { $ref: "#/components/responses/NotFound" }
     delete:
       tags: [Venues]
       summary: Байршил устгах (Restrict — арга хэмжээтэй бол 409)
@@ -183,6 +200,23 @@ paths:
           application/json:
             schema: { $ref: "#/components/schemas/OrganizerUpdate" }
             example: { foundedYear: 2010 }
+      responses:
+        "200":
+          description: Амжилттай
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Organizer" }
+        "400": { $ref: "#/components/responses/BadBody" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [Organizers]
+      summary: Зохион байгуулагч бүтнээр солих (илгээгээгүй foundedYear → null)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OrganizerInput" }
+            example: { name: "Хурд" }
       responses:
         "200":
           description: Амжилттай
@@ -308,6 +342,30 @@ paths:
               schema: { $ref: "#/components/schemas/Event" }
         "400": { $ref: "#/components/responses/BadBody" }
         "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [Events]
+      summary: Арга хэмжээ бүтнээр солих (бүх заавал талбар, илгээгээгүй description → null, isOpen → true)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EventInput" }
+            example:
+              {
+                title: "Хурд — тоглолт",
+                year: 2026,
+                durationMin: 120,
+                venueId: 1,
+                organizerId: null,
+              }
+      responses:
+        "200":
+          description: Амжилттай
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Event" }
+        "400": { $ref: "#/components/responses/BadBody" }
+        "404": { $ref: "#/components/responses/NotFound" }
     delete:
       tags: [Events]
       summary: Арга хэмжээ устгах (Cascade — тасалбарууд хамт устна)
@@ -395,6 +453,23 @@ paths:
                   value: { message: "quantity must be an integer 1-5", field: "quantity" }
                 notEditable:
                   value: { message: "buyerName is not allowed", field: "buyerName" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [Tickets]
+      summary: Тасалбар бүтнээр солих (quantity заавал, илгээгээгүй note → null)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TicketReplace" }
+            example: { quantity: 2, note: "Урд эгнээ" }
+      responses:
+        "200":
+          description: Амжилттай
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ticket" }
+        "400": { $ref: "#/components/responses/BadBody" }
         "404": { $ref: "#/components/responses/NotFound" }
     delete:
       tags: [Tickets]
@@ -646,6 +721,13 @@ components:
     TicketUpdate:
       type: object
       minProperties: 1
+      additionalProperties: false
+      properties:
+        quantity: { type: integer, minimum: 1, maximum: 5 }
+        note: { type: string, nullable: true }
+    TicketReplace:
+      type: object
+      required: [quantity]
       additionalProperties: false
       properties:
         quantity: { type: integer, minimum: 1, maximum: 5 }

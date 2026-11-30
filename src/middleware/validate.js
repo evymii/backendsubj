@@ -108,7 +108,7 @@ export function validateTicketCreate(req, res, next) {
 }
 
 export function validateTicketUpdate(req, res, next) {
-  const body = checkBody(req, ["quantity", "note"], []);
+  const body = checkBody(req, ["quantity", "note"], ["quantity"]);
   checkInt(body, "quantity", 1, 5);
   checkText(body, "note", true);
   next();

@@ -37,6 +37,17 @@ export async function update(req, res) {
   res.json(organizer);
 }
 
+// PUT: replace the whole record.
+// Fields left out of the body go back to their default (foundedYear → null).
+export async function replace(req, res) {
+  const organizer = await prisma.organizer.update({
+    where: { id: req.id },
+    data: { foundedYear: null, ...req.body },
+    include: withCount,
+  });
+  res.json(organizer);
+}
+
 export async function remove(req, res) {
   await prisma.organizer.delete({ where: { id: req.id } });
   res.status(204).end();
